@@ -1,9 +1,0 @@
-# Test conventions
-
-- Names: Vitest/Jest/Playwright `[TC-001][AC-001] short behaviour`; pytest `test_TC_001_AC_001_short_behaviour`.
-- Every test carries both ids. Tests without ids are reported as untagged by traceability.
-- Derive tests from acceptance criteria and the decision brief, NOT from reading the implementation.
-- Never loosen an assertion to make a failing test pass; a failing test is a finding for the implementer.
-- Tiers: unit (mocks for DB/HTTP), api (real HTTP against backend), e2e (real browser, screenshot per AC).
-- Zero tests in an applicable tier is a failure. Not-applicable tiers are recorded by the planner with a reason.
-- E2E: no `--headed`; config from env (`BASE_URL`, `API_BASE_URL`); one screenshot at the assertion point.

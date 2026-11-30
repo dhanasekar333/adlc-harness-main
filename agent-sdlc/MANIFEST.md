@@ -1,6 +1,6 @@
 # agent-sdlc v2: new files only
 
-Copy this folder's contents over `agent-sdlc/` in the repo (no existing file is overwritten).
+(historical) Copied over `agent-sdlc/` in the repo (no existing file is overwritten).
 Requires Python 3.9+ (stdlib only). Run the tests: `python -m unittest discover -s tests`.
 
 | Folder | What | Count |
