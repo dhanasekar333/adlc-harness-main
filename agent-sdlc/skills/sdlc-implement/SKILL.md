@@ -1,0 +1,13 @@
+---
+name: sdlc-implement
+description: Implement stage. Runs one fresh implementer agent per task, in dependency waves, parallel only for [P] tasks that share no files. Triggers on sdlc stage `implement`.
+---
+
+# sdlc-implement
+
+1. `check_tasks.py` gives `waves`. For each wave: launch one `implementer` per task in a SINGLE message
+   (only tasks marked `[P]` run together; others run one at a time).
+2. After each wave: check each return (`status`), then `python changed_files.py` to confirm files match the task's `Files:`.
+   Blocked task → stop the wave, report to user.
+3. Write `docs/<KEY>/implementation-report.md` (one line per task: id, status, files changed, notes from the agent return). Do not commit per task. Mark each task complete (TaskUpdate). Run `state.py stage --key <KEY> --id implement --status done`.
+4. The implementer never reviews or tests its own work; `sdlc-review` and `sdlc-test` do that.
