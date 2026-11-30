@@ -63,3 +63,46 @@ class StateInit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DryRunAndResume(unittest.TestCase):
+    def test_dry_run_modes_and_conditionals(self):
+        import dry_run
+        rows = {r["stage"]: r for r in dry_run.plan_for("K", "chat")}
+        self.assertEqual(rows["docs"]["action"], "skip")
+        self.assertEqual(rows["mockup"]["action"], "conditional")
+        rows = {r["stage"]: r for r in dry_run.plan_for("K", "jira", {"facts": {"has_ui": False}, "stages": {"context": {"status": "done"}}})}
+        self.assertEqual((rows["mockup"]["action"], rows["context"]["action"], rows["docs"]["action"]), ("skip", "done", "run"))
+
+    def test_resume_returns_first_stage_not_done(self):
+        import state
+        st = state.new_state("K", "chat")
+        for sid in ("context", "plan", "mockup", "decision", "branch", "tasks"):
+            st["stages"][sid] = {"status": "done"}
+        st["stages"]["implement"] = {"status": "running"}  # run killed midway
+        st["facts"]["has_schema"] = False
+        self.assertEqual(state.next_stage(st)["stage"], "implement")
+        st["stages"]["implement"] = {"status": "done"}
+        self.assertEqual(state.next_stage(st)["stage"], "checks")  # migrate skipped: no schema
+
+
+class ReadOnlyAgents(unittest.TestCase):
+    def test_reviewers_and_auditors_have_no_bash_or_write_tools(self):
+        import re
+        for name in ("code-reviewer", "spec-reviewer", "security-auditor", "a11y-auditor", "design-auditor", "hipaa-auditor"):
+            fm = (ROOT / "agents" / f"{name}.md").read_text(encoding="utf-8").split("---")[1]
+            tools = re.search(r"^tools:\s*(.*)$", fm, re.M).group(1)
+            self.assertEqual(sorted(t.strip() for t in tools.split(",")), ["Glob", "Grep", "Read"], name)
+
+    def test_make_diff_includes_untracked_and_uncommitted(self):
+        import make_diff
+        with tempfile.TemporaryDirectory() as d:
+            def git(*a):
+                subprocess.run(["git", *a], cwd=d, capture_output=True, check=True)
+            git("init", "-q", "-b", "main"); git("config", "user.email", "a@b"); git("config", "user.name", "t")
+            (Path(d) / "a.txt").write_text("one\n"); git("add", "a.txt"); git("commit", "-qm", "i")
+            (Path(d) / "a.txt").write_text("two\n"); (Path(d) / "new.py").write_text("print(1)\n")
+            body, files = make_diff.build(d, "main", "docs")
+            self.assertIn("+two", body)
+            self.assertIn("+print(1)", body)
+            self.assertEqual(sorted(files), ["a.txt", "new.py"])

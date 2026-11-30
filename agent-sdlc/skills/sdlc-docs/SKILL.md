@@ -7,6 +7,8 @@ description: Docs stage (Jira mode). Drafts documentation locally, creates the C
 
 1. Launch `docs-drafter` → `docs/<KEY>/confluence-draft.md`.
 2. Create the Confluence page with skill `confluence` (Jira mode; it owns the MCP calls, page creation, then attachments from `docs/<KEY>/evidence/`).
-3. Record the result: `echo '{"status":"pass","url":"..."}' | python record_summary.py --key <KEY> --kind docs` (status `fail` plus `reason` on error). Writes `docs-summary.json`.
+3. Record the result: `echo '{"status":"pass","url":"..."}' | python "${CLAUDE_PLUGIN_ROOT}/scripts/record_summary.py" --key <KEY> --kind docs` (status `fail` plus `reason` on error). Writes `docs-summary.json`.
 4. Comment on the Jira ticket with a real link mark (`adf.py` + `jira_lint.py --require-link <page url>`).
 Chat mode: skip; the local draft is the deliverable.
+
+**Finish (always):** `python "${CLAUDE_PLUGIN_ROOT}/scripts/verify_artifacts.py" --key <KEY> --stage docs`; if ok, `python "${CLAUDE_PLUGIN_ROOT}/scripts/state.py" stage --key <KEY> --id docs --status done`, otherwise `--status failed --note "<why>"` and stop.

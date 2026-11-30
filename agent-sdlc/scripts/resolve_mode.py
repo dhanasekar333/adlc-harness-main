@@ -117,10 +117,11 @@ def _chat(result, text):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--args", default="")
+    ap.add_argument("--args-stdin", action="store_true", help="read the raw argument string from stdin (safe for quotes in free text)")
     ap.add_argument("--project-key", default=None)
     ns = ap.parse_args(argv)
     key = ns.project_key if ns.project_key is not None else load_config()["jira"].get("project_key", "")
-    out = resolve(ns.args, key)
+    out = resolve(sys.stdin.read().strip() if ns.args_stdin else ns.args, key)
     emit(out)
     return 1 if out["errors"] else 0
 
