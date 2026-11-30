@@ -1,0 +1,9 @@
+{
+  "_comment": "Copy to figma-checks/config.json in the consuming project to override defaults. All fields optional.",
+  "pxTolerance": 1,
+  "lineHeightTolerance": 0.05,
+  "colorDeltaE": 2,
+  "pixelDiffMaxPercent": 2,
+  "skip": [],
+  "viewport": { "width": 1440, "height": 900 }
+}

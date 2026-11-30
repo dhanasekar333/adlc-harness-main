@@ -1,0 +1,251 @@
+{
+  "_comment": "Stage table consumed by scripts/state.py (next) and scripts/verify_artifacts.py. Paths use {docs}/{key}.",
+  "stages": [
+    {
+      "id": "context",
+      "phase": "A",
+      "owner": "skill:sdlc-context",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "produces": [
+        "{docs}/{key}/state.json"
+      ]
+    },
+    {
+      "id": "plan",
+      "phase": "A",
+      "owner": "skill:sdlc-plan",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "produces": [
+        "{docs}/{key}/plan.md"
+      ],
+      "human_gate": "clarifying-questions"
+    },
+    {
+      "id": "mockup",
+      "phase": "A",
+      "owner": "skill:sdlc-mockup",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "skip_if": "no_ui",
+      "produces": [
+        "{docs}/{key}/mockup.html"
+      ]
+    },
+    {
+      "id": "decision",
+      "phase": "A",
+      "owner": "skill:sdlc-decision-brief",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "produces": [
+        "{docs}/{key}/plan-decision-brief.html"
+      ],
+      "human_gate": "plan-approval"
+    },
+    {
+      "id": "branch",
+      "phase": "A",
+      "owner": "orchestrator",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "requires": [
+        "decision"
+      ]
+    },
+    {
+      "id": "tasks",
+      "phase": "A",
+      "owner": "skill:sdlc-tasks",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "requires": [
+        "branch"
+      ],
+      "produces": [
+        "{docs}/{key}/tasks.md"
+      ]
+    },
+    {
+      "id": "implement",
+      "phase": "B",
+      "owner": "skill:sdlc-implement",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "requires": [
+        "tasks"
+      ],
+      "produces": [
+        "{docs}/{key}/implementation-report.md"
+      ]
+    },
+    {
+      "id": "migrate",
+      "phase": "B",
+      "owner": "skill:supabase-migrations",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "skip_if": "no_schema",
+      "human_gate": "APPLY"
+    },
+    {
+      "id": "checks",
+      "phase": "B",
+      "owner": "skill:sdlc-checks",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "produces": [
+        "{docs}/{key}/checks-summary.json"
+      ],
+      "gates": [
+        "CHECKS_PASSED",
+        "BUILD_PASSED"
+      ]
+    },
+    {
+      "id": "review",
+      "phase": "B",
+      "owner": "skill:sdlc-review",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "produces": [
+        "{docs}/{key}/review-summary.json"
+      ],
+      "gates": [
+        "CODE_REVIEW_PASSED"
+      ]
+    },
+    {
+      "id": "tests",
+      "phase": "B",
+      "owner": "skill:sdlc-test",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "produces": [
+        "{docs}/{key}/tests-summary.json"
+      ],
+      "gates": [
+        "UNIT_TESTS_PASSED",
+        "API_TESTS_PASSED",
+        "E2E_PASSED"
+      ]
+    },
+    {
+      "id": "figma",
+      "phase": "B",
+      "owner": "skill:figma-ui-check",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "skip_if": "no_figma",
+      "gates": [
+        "FIGMA_CHECK_PASSED"
+      ],
+      "produces": [
+        "{docs}/{key}/figma-summary.json"
+      ]
+    },
+    {
+      "id": "traceability",
+      "phase": "B",
+      "owner": "script:build_traceability",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "produces": [
+        "{docs}/{key}/traceability-report.md",
+        "{docs}/{key}/traceability-summary.json"
+      ],
+      "gates": [
+        "TRACEABILITY_PASSED"
+      ]
+    },
+    {
+      "id": "audits",
+      "phase": "B",
+      "owner": "skill:sdlc-audit",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "produces": [
+        "{docs}/{key}/audits-summary.json"
+      ],
+      "gates": [
+        "AUDITS_PASSED"
+      ]
+    },
+    {
+      "id": "pr_gate",
+      "phase": "C",
+      "owner": "script:gates",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "human_gate": "pr-gate"
+    },
+    {
+      "id": "ship",
+      "phase": "C",
+      "owner": "skill:sdlc-ship",
+      "modes": [
+        "jira",
+        "chat"
+      ],
+      "produces": [
+        "{docs}/{key}/pr-body.md"
+      ]
+    },
+    {
+      "id": "docs",
+      "phase": "C",
+      "owner": "skill:sdlc-docs",
+      "modes": [
+        "jira"
+      ],
+      "gates": [
+        "DOCS_PUBLISHED"
+      ],
+      "produces": [
+        "{docs}/{key}/docs-summary.json"
+      ]
+    }
+  ],
+  "pr_required_flags": [
+    "CHECKS_PASSED",
+    "BUILD_PASSED",
+    "CODE_REVIEW_PASSED",
+    "UNIT_TESTS_PASSED",
+    "API_TESTS_PASSED",
+    "E2E_PASSED",
+    "FIGMA_CHECK_PASSED",
+    "TRACEABILITY_PASSED",
+    "AUDITS_PASSED"
+  ]
+}

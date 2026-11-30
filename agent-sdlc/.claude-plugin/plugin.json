@@ -1,0 +1,8 @@
+{
+  "name": "agent-sdlc",
+  "description": "Agent harness for full SDLC lifecycle: brainstorm → plan → implement → test → PR. Orchestrates sub-agents for codebase exploration, implementation planning, diagram generation, and Jira-driven story execution.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Kaushal"
+  }
+}
