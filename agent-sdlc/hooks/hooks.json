@@ -1,26 +1,14 @@
 {
   "hooks": {
     "PreToolUse": [
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 -c \"import sys,json,os; d=json.load(sys.stdin); f=d.get('tool_input',{}).get('file_path',''); b=os.path.basename(f); env_blocked=(b=='.env' or (b.startswith('.env.') and not b.endswith('.example'))); other_bad=['.key','.pem','.p12','credentials.json']; blocked=env_blocked or any(f.endswith(x) or x in f for x in other_bad); print(json.dumps({'decision':'block','reason':f'Blocked: {f} is a sensitive file — agent-sdlc will not write credentials'}) if blocked else {})\" 2>/dev/null || true"
-          }
-        ]
-      }
+      {"matcher": "Write|Edit|MultiEdit",
+       "hooks": [{"type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" guard_secrets.py"}]},
+      {"matcher": "Bash",
+       "hooks": [{"type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" guard_commands.py"}]}
     ],
     "PostToolUse": [
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 -c \"import sys,json,subprocess; d=json.load(sys.stdin); f=d.get('tool_input',{}).get('file_path',''); [subprocess.run(['ruff','format',f],capture_output=True),subprocess.run(['ruff','check','--fix','--quiet',f],capture_output=True)] if f.endswith('.py') else None\" 2>/dev/null || true"
-          }
-        ]
-      }
+      {"matcher": "Write|Edit",
+       "hooks": [{"type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" format_python.py"}]}
     ]
   }
 }

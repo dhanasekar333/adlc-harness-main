@@ -1,14 +1,14 @@
 {
-    "name": "bt-agent-sdlc",
-    "owner": {
-        "name": "Kaushal Sethia"
-    },
-    "plugins": [
-        {
-            "name": "agent-sdlc",
-            "source": "./agent-sdlc",
-            "description": "Full SDLC agent harness: brainstorm → plan → implement → code review → test → traceability → PR. Orchestrates Jira-driven story execution with sub-skills for each lifecycle phase.",
-            "homepageUrl": "https://github.com/bitcot/adlc-harness"
-        }
-    ]
+  "name": "bt-agent-sdlc",
+  "owner": {
+    "name": "Kaushal Sethia"
+  },
+  "plugins": [
+    {
+      "name": "agent-sdlc",
+      "source": "./agent-sdlc",
+      "description": "Spec-driven SDLC harness (v2): /sdlc orchestrates stage skills and isolated subagents; Python scripts decide modes, tests and gates. Jira or chat input, single, sequential or parallel tickets.",
+      "homepageUrl": "https://github.com/bitcot/adlc-harness"
+    }
+  ]
 }

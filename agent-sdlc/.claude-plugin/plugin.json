@@ -1,7 +1,7 @@
 {
   "name": "agent-sdlc",
-  "description": "Agent harness for full SDLC lifecycle: brainstorm → plan → implement → test → PR. Orchestrates sub-agents for codebase exploration, implementation planning, diagram generation, and Jira-driven story execution.",
-  "version": "1.0.0",
+  "description": "Spec-driven SDLC harness (v2): /sdlc orchestrates stage skills and isolated subagents; Python scripts decide modes, tests and gates. Jira or chat input, single, sequential or parallel tickets.",
+  "version": "2.0.0",
   "author": {
     "name": "Kaushal"
   }
