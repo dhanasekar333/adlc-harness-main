@@ -46,3 +46,17 @@ Not verified: `--continue-on-fail` behaviour (orchestrator prose, needs a live s
 
 ## Not run
 - B (chat mode), C (Jira mode), D (multi-ticket via `/sdlc`) as live sessions: they need `/sdlc` running in Claude Code with the plugin installed. No Jira key was available.
+
+## Phase 4 and 5 checks (no live session)
+| Check | Result |
+| --- | --- |
+| `claude plugin validate agent-sdlc` | Passes. Discovers `/sdlc`, 13 `sdlc-*` skills, 13 agents, 3 hooks. Only warning left: no plugin icon. Earlier README_MISSING and `.DS_Store` fixed. |
+| `${CLAUDE_PLUGIN_ROOT}` in skill/command markdown | **Documented** as substituted in skill, command and agent bodies (docs agent). Not verified live. Markdown snippets now use `python "${CLAUDE_PLUGIN_ROOT}/scripts/x.py"`. It is not visible to Bash-tool env, so it must appear in the text. |
+| Agent frontmatter (`tools`, `disallowedTools`, `model: inherit`, `maxTurns`) | **Documented** as supported. `permissionMode`/`hooks`/`mcpServers` are ignored for plugin agents. Not exercised live. |
+| Tool restriction | Docs: a subagent with Bash can still change files. Fixed by design: reviewers/auditors now have only Read, Grep, Glob and read `.raw/change.diff` from `make_diff.py`. Test asserts it. Live "make an auditor write a file" not run. |
+| `$ARGUMENTS` | Quoted values are one argument (documented). `--flags` handling not documented. `resolve_mode.py --args-stdin` added so free text with quotes cannot break the shell. Not run live. |
+| Concurrent agents in one message | Not documented, not verified. |
+| Hooks from PowerShell | `sh` is **not** on plain PowerShell PATH (verified). Hooks pinned with `"shell": "bash"` (Git Bash). Whether the field is honored was not verified live; Windows needs Git for Windows. |
+| Windows | Full suite (42 tests) passes from Git Bash and PowerShell. `npx.CMD` / `npm.CMD` resolved via `shutil.which`. UTF-8 output fine. Long worktree paths not stressed. |
+| Skill trigger collisions | v1 skill descriptions tagged "[v1 legacy ...]"; `parallel-multi-ticket` marked deprecated. Not checked against a live model. |
+| Dry run / resume | `dry_run.py` prints per-ticket stage plan; resume covered by unit test (`running` stage is returned again). A real killed run was not tested. |
