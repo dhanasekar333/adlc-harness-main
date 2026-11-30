@@ -244,3 +244,14 @@ the design (so they don't produce failures).
 
 Generating/editing Figma designs; auto-fixing the app; multi-breakpoint matrix
 runs (single viewport per run); interaction/animation states.
+
+---
+
+## When run from `/sdlc` (stage `figma`)
+
+Only runs when `facts.has_figma` is true (otherwise `gates.py` reports `na`). Differences from standalone use:
+- Figma URL and route come from `docs/<KEY>/state.json` (`context.REMOTE_LINKS`), not from arguments.
+- Resolve script paths from the plugin root (`${CLAUDE_PLUGIN_ROOT}/skills/figma-ui-check/scripts/`), not `agent-sdlc/...`.
+- Copy the final report and diff image into `docs/<KEY>/evidence/`.
+- Record the result, never a prose "pass": `echo '{"status":"pass|fail","reason":"..."}' | python record_summary.py --key <KEY> --kind figma`
+  (`status` is `pass` only when `report.mjs` exited 0). This writes `docs/<KEY>/figma-summary.json`, which `gates.py` reads for `FIGMA_CHECK_PASSED`.

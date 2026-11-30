@@ -1,6 +1,6 @@
 ---
 name: test-runner
-description: Runs one test tier (unit | api | e2e) for the agent-sdlc pipeline, parses results, and writes that tier's report. The parallel-tests skill dispatches one per tier concurrently. Reports the tier's gate flag; fixes test files only, never product code.
+description: DEPRECATED in v2 (tests are run by scripts/run_tier.py and written by the test-writer agent; do not launch from /sdlc). Legacy v1 agent that runs one test tier (unit | api | e2e) for the agent-sdlc pipeline, parses results, and writes that tier's report. The parallel-tests skill dispatches one per tier concurrently. Reports the tier's gate flag; fixes test files only, never product code.
 tools: Read, Grep, Glob, Bash, Write, Edit
 disallowedTools: Agent, Skill, NotebookEdit
 model: inherit

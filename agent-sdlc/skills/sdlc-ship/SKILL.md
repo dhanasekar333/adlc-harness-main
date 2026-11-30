@@ -6,7 +6,7 @@ description: Ship stage. Checks all gates, asks the human to confirm, commits fi
 # sdlc-ship
 
 1. `python gates.py --key <KEY> --stage pr --table`. If PR BLOCKED: list unmet flags; the user may `SKIP AND CREATE PR`
-   only by waiving each flag with a reason: `state.py waive --flag X --reason "..."`. Waivers appear in the PR body.
+   only by waiving each flag with a reason: `state.py waive --key <KEY> --flag X --reason "..."`. Waivers appear in the PR body.
 2. Confirm with the user before pushing.
 3. Stage files **by name** from `changed_files.py --include-docs` (never `git add -A`); commit; push branch.
 4. `python pr_body.py --key <KEY> > docs/<KEY>/pr-body.md`; create the PR with `gh pr create --body-file`.

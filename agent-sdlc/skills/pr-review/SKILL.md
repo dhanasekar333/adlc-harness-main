@@ -22,15 +22,13 @@ Summarize in one sentence: what does this PR accomplish?
 
 ## Phase 2 — Code Quality Review
 
-Invoke the `code-reviewer` agent on the changed files:
-
-- Focus on: correctness, performance, maintainability
-- Get the diff: `git diff main...HEAD`
-- Check each changed file
+Launch the `code-reviewer` agent (read-only, returns JSON `{verdict, findings[]}`; every finding has `evidence`).
+Present its findings to the user grouped by severity (P0-P3, see `references/severity-and-verdicts.md`).
+This is an ad-hoc review: it does not write `docs/<KEY>/review-summary.json` and does not set any gate.
 
 ## Phase 3 — Security Check
 
-Invoke the `security-auditor` agent on:
+Launch the `security-auditor` agent (read-only, returns JSON `{audit, verdict, findings[]}`) on:
 
 - Any route/controller/handler changes
 - Authentication or authorization changes
@@ -52,7 +50,8 @@ For each changed file, verify:
 - [ ] Error/edge cases have tests
 - [ ] No tests were deleted without replacement
 
-If coverage is insufficient, invoke `test-writer` agent.
+If coverage is insufficient, list the gaps in the report. Do not launch `test-writer` from here: it writes files from acceptance
+criteria inside `/sdlc`. Offer to run `/sdlc --resume <KEY>` or ask the user how to proceed.
 
 ## Phase 5 — Checklist
 

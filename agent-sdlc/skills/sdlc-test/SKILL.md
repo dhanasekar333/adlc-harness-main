@@ -11,4 +11,4 @@ description: Test stage. test-writer per applicable tier (from acceptance criter
    (worktree env gives ports); if not reachable the tier is `blocked` = fail.
 4. Failures go back to `implementer` as findings (never loosen assertions), then re-run the tier.
 5. E2E done → `python evidence_copy.py --key <KEY>`; then `python build_traceability.py --key <KEY>`.
-6. (Figma tickets: run skill `figma-ui-check`; record with `record_summary.py --kind figma`.) `gates.py --table` for UNIT/API/E2E/TRACEABILITY. Zero tests in an applicable tier fails.
+6. `gates.py --table` for UNIT/API/E2E/TRACEABILITY. Zero tests in an applicable tier fails. (Figma is its own stage, `figma`, run by skill `figma-ui-check`.)
