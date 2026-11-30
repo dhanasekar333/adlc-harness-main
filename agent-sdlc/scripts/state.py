@@ -135,7 +135,11 @@ def main(argv=None) -> int:
             print(f"state exists for {ns.key}; use --force to overwrite or `next` to resume",
                   file=sys.stderr)
             return 1
-        save(cfg, ns.key, new_state(ns.key, ns.mode, ns.branch, cfg["base_branch"], _parse_value(ns.context)))
+        context = _parse_value(ns.context)
+        if not isinstance(context, dict):
+            print("--context must be a JSON object or @path/to/file.json (got a plain string)", file=sys.stderr)
+            return 1
+        save(cfg, ns.key, new_state(ns.key, ns.mode, ns.branch, cfg["base_branch"], context))
         emit({"ok": True, "file": str(path)})
         return 0
 

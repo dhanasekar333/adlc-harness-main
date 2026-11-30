@@ -38,11 +38,21 @@ def reachable(url: str, timeout=2.0) -> bool:
         return False
 
 
+def manages_own_server(entry, cfg) -> bool:
+    """True when the tool starts the server itself (Playwright `webServer`), so it need not be up beforehand."""
+    if entry.get("needs_server") != "frontend" or "playwright" not in " ".join(entry["cmd"]):
+        return False
+    cwd = Path(cfg["_root"]) / fmt(entry.get("cwd", "."), cfg)
+    args = entry["cmd"]
+    cfg_files = [cwd / args[args.index("--config") + 1]] if "--config" in args else list(cwd.glob("playwright.config.*"))
+    return any(f.is_file() and "webServer" in f.read_text(encoding="utf-8", errors="replace") for f in cfg_files)
+
+
 def run_entry(name, entry, cfg, caps, key, wt_env, dry=False) -> dict:
     missing = [r for r in entry.get("requires", []) if not caps.get(r)]
     if missing:
         return {"name": name, "status": "not_configured", "reason": f"tooling absent: {', '.join(missing)}"}
-    if entry.get("needs_server"):
+    if entry.get("needs_server") and not manages_own_server(entry, cfg):
         url = server_url(cfg, entry["needs_server"], wt_env)
         if not reachable(url):
             return {"name": name, "status": "blocked", "reason": f"{entry['needs_server']} not reachable at {url}"}

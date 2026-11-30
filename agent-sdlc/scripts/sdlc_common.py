@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -41,6 +42,9 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+ANSI = re.compile(r"\[[0-9;]*[A-Za-z]")
+
+
 def run(cmd, cwd=None, timeout=None, env=None):
     """Run a command (list). Returns (returncode, stdout, stderr). Never raises."""
     cmd = list(cmd)
@@ -49,9 +53,10 @@ def run(cmd, cwd=None, timeout=None, env=None):
             found = shutil.which(cmd[0])
             if found:
                 cmd[0] = found
+        env = {**(os.environ if env is None else env), "NO_COLOR": "1"}  # no ANSI codes in captured output
         p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=timeout)
-        return p.returncode, p.stdout, p.stderr
+        return p.returncode, ANSI.sub("", p.stdout), ANSI.sub("", p.stderr)
     except FileNotFoundError:
         return 127, "", f"command not found: {cmd[0]}"
     except subprocess.TimeoutExpired as exc:

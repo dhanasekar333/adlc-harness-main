@@ -7,7 +7,7 @@ description: Implement stage. Runs one fresh implementer agent per task, in depe
 
 1. `check_tasks.py` gives `waves`. For each wave: launch one `implementer` per task in a SINGLE message
    (only tasks marked `[P]` run together; others run one at a time).
-2. After each wave: check each return (`status`), then `python changed_files.py` to confirm files match the task's `Files:`.
+2. After each wave: check each return (`status`), then `python check_scope.py --key <KEY> --tasks <ids finished so far>`. A non-empty `out_of_scope` means an implementer edited files outside its `Files:` list: report it to the user and do not advance.
    Blocked task → stop the wave, report to user.
 3. Write `docs/<KEY>/implementation-report.md` (one line per task: id, status, files changed, notes from the agent return). Do not commit per task. Mark each task complete (TaskUpdate). Run `state.py stage --key <KEY> --id implement --status done`.
 4. The implementer never reviews or tests its own work; `sdlc-review` and `sdlc-test` do that.
