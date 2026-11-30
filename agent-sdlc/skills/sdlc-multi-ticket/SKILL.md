@@ -8,7 +8,7 @@ description: Runs several tickets (sequential or parallel waves). Plans order wi
 Read `references/parallel-waves.md` first.
 
 - **Sequential:** for each ticket in dependency order run the full single-ticket pipeline; stop or continue per `--continue-on-fail`.
-- **Parallel:** Phase A: context+plan+decision per ticket with the user. Phase B: `ticket_graph.py`, `worktree_setup.py create`
+- **Parallel:** Phase A: context+plan+decision per ticket with the user. Phase B: `ticket_graph.py --in tickets.json` (each ticket: `key`, `branch` from its state.json, `depends_on`), `worktree_setup.py create`
   per ticket, then per stage launch one agent per ticket in one message (max concurrency from config), verify, advance.
   Phase C: ship tickets one at a time from the main thread; remove worktrees afterward.
 Subagents never spawn subagents; you (the main thread) launch every wave.

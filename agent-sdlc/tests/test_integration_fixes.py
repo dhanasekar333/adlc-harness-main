@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import check_scope, run_tier, sdlc_common  # noqa: E402
+import check_scope, run_tier, sdlc_common, ticket_graph  # noqa: E402
 
 TASKS = [{"id": "T-001", "files": ["frontend/src/faq.js"]}, {"id": "T-002", "files": ["backend/api/"]}]
 
@@ -23,6 +23,12 @@ class Scope(unittest.TestCase):
     def test_task_subset(self):
         r = check_scope.check(["backend/api/x.py"], TASKS, ["T-001"])
         self.assertEqual(r["out_of_scope"], ["backend/api/x.py"])
+
+
+class Graph(unittest.TestCase):
+    def test_dependent_base_uses_real_branch_name(self):
+        r = ticket_graph.plan([{"key": "A-1", "branch": "feature/A-1-faq"}, {"key": "A-3", "depends_on": ["A-1"]}])
+        self.assertEqual(r["bases"]["A-3"]["base"], "feature/A-1-faq")
 
 
 class Ansi(unittest.TestCase):

@@ -1,0 +1,48 @@
+# v2 test log
+
+Fixture repo (outside this repo): `frontend/` (Vite + Vitest + Jest api tier + Playwright), `backend/` (FastAPI + pytest), git on `main`.
+Platform: Windows 11, Python 3.14, Node 24, npm 11, Playwright chromium 1255. Run from a Git Bash shell with the fixture venv first on PATH.
+
+## Run A: script-level runs against the fixture (verified)
+| Script | Result |
+| --- | --- |
+| `capabilities.py` | Correct map. No eslint/tsc/prettier/ruff/mypy in fixture, so those report false. |
+| `changed_files.py` | Sees unstaged, untracked and (earlier) committed files; docs/ excluded. |
+| `run_checks.py` | `na` when nothing changed, `build` pass, tooling-absent checks `skipped`. Seeded AWS-style key gave `secret_findings: 1` and `CHECKS_PASSED fail`. |
+| `run_tier.py` unit | Vitest JSON (2) plus pytest JUnit XML (1) merged: 3/3. |
+| `run_tier.py` api | Jest JSON against a live uvicorn: 2/2. |
+| `run_tier.py` e2e | Playwright JSON: 1/1 (after bug 1). Ran in a worktree against port 3020 from `.sdlc/worktree.env`. |
+| `parse_results.py` | Real Vitest, Jest, pytest and Playwright output parsed with no field-name changes needed. |
+| `evidence_copy.py` | Copied the real Playwright screenshot; manifest written. |
+| `build_traceability.py` | `ALL_VERIFIED`, 6/6 ACs. Matched `[TC-005][AC-005]` (Playwright) and `test_TC_006_AC_006_` (pytest). |
+| `gates.py --table`, `pr_body.py` | Correct tables; PR blocked while review/audits pending. |
+| `--headed` | Not used anywhere in v2 scripts. Only the old v1 `playwright-tests` skill mentions it. |
+
+## Bugs found and fixed (each has a regression test in `tests/test_integration_fixes.py`)
+1. `run_tier.py` marked e2e `blocked` ("frontend not reachable") before Playwright could start its own `webServer`. Fix: skip the reachability pre-check when the Playwright config defines `webServer`.
+2. `state.py init --context ctx.json` silently stored the string "ctx.json" as the context; `build_traceability.py` then crashed. Fix: `--context` must be a JSON object or `@file`.
+3. Captured tool output contained ANSI colour codes in gate reasons. Fix: `run()` strips them.
+4. No script detected an implementer editing files outside its task `Files:`. New `check_scope.py`; wired into `sdlc-implement`.
+5. `ticket_graph.py` guessed a dependent ticket's base as `feature/<KEY>` while real branches carry a slug. Fix: tickets may carry `branch`.
+
+## Run F: negative tests (verified against real tool output)
+| Case | Result |
+| --- | --- |
+| Zero tests in a tier | Vitest exits "no test files", tier `blocked`, gate fail |
+| Skipped test | gate fail "0 failed, 1 skipped of 3" |
+| API server down | tier `blocked`, `API_TESTS_PASSED` fail (never skipped) |
+| Seeded secret | `CHECKS_PASSED` fail |
+| Reviewer finding without evidence | dropped (`dropped_without_evidence: 1`) |
+| Fixes applied, no fresh re-review | `CODE_REVIEW_PASSED` fail |
+| AC no task covers | `check_tasks.py` fails, lists uncovered ACs |
+| Brief with TODO and remote asset | `validate_brief.py` fails on both |
+| Implementer edits outside `Files:` | `check_scope.py` lists the files (after bug 4) |
+| `.env` write (Write tool and `echo >>`), `git add .`, `git push --force` | hook scripts exit 2 with message when fed hook JSON. **Not verified inside a live Claude Code session.** |
+
+## Run E: worktrees (partly verified)
+Verified: 3 worktrees with distinct ports (3010/3020/3030, 8010/8020/8030) and DB names; waves `[[A-1,A-2],[A-3]]`;
+A-3 created from A-1's branch; e2e ran inside a worktree on its own port; `remove --force` cleaned all three.
+Not verified: `--continue-on-fail` behaviour (orchestrator prose, needs a live session), `npm ci` with the `--install` flag.
+
+## Not run
+- B (chat mode), C (Jira mode), D (multi-ticket via `/sdlc`) as live sessions: they need `/sdlc` running in Claude Code with the plugin installed. No Jira key was available.

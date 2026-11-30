@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Plan parallel execution of several tickets from their dependencies.
 
-Input JSON: {"tickets": [{"key": "A-1", "depends_on": ["A-2"]}, ...]}  (file or stdin)
+Input JSON: {"tickets": [{"key": "A-1", "branch": "feature/A-1-faq", "depends_on": ["A-2"]}, ...]}  (file or stdin)
+`branch` is the real branch name from slug_branch.py / state.json; without it a dependent ticket's base is guessed as feature/<KEY>.
 Output: waves (Kahn), cycle report, per-ticket base branch (first dependency's branch; extra
 dependencies listed in merge_from), and concurrency-limited batches.
 Usage: ticket_graph.py --in tickets.json [--max-concurrency 3] [--base main]
@@ -18,7 +19,8 @@ from sdlc_common import emit  # noqa: E402
 
 
 def plan(tickets: list, max_conc: int = 3, base: str = "main", branch_of=None) -> dict:
-    branch_of = branch_of or (lambda k: f"feature/{k}")
+    named = {t["key"]: t["branch"] for t in tickets if t.get("branch")}
+    branch_of = branch_of or (lambda k: named.get(k, f"feature/{k}"))
     keys = [t["key"] for t in tickets]
     deps = {t["key"]: [d for d in t.get("depends_on", []) if d in keys] for t in tickets}
     external = {t["key"]: [d for d in t.get("depends_on", []) if d not in keys] for t in tickets}
