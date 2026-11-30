@@ -1,6 +1,6 @@
 ---
 name: ui-mockup
-description: Use when asked to visualize, mock up, preview, or show what a feature's UI will look like before it is built. Triggered by the automated SDLC flow with a story_id (e.g., US-001) or a full issue body, and by requests like "show me what this will look like", "design a mockup", "visualize the UI", "UI preview", "wireframe this story", or "what is the screen going to look like". Produces a rendered HTML mockup by invoking the artifact-design skill, then publishes it as a shareable Artifact. This is a pre-implementation visualization, NOT the real app and NOT a Mermaid diagram (use plan-diagram for flow diagrams).
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Use when asked to visualize, mock up, preview, or show what a feature's UI will look like before it is built. Triggered by the automated SDLC flow with a story_id (e.g., US-001) or a full issue body, and by requests like \"show me what this will look like\", \"design a mockup\", \"visualize the UI\", \"UI preview\", \"wireframe this story\", or \"what is the screen going to look like\". Produces a rendered HTML mockup by invoking the artifact-design skill, then publishes it as a shareable Artifact. This is a pre-implementation visualization, NOT the real app and NOT a Mermaid diagram (use plan-diagram for flow diagrams)."
 ---
 
 # UI Mockup (Pre-Implementation Visualization)

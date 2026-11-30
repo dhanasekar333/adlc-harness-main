@@ -1,6 +1,6 @@
 ---
 name: hipaa-check
-description: HIPAA compliance review of code, architecture, or a feature before it touches PHI in production. Mandatory for any feature that creates, reads, updates, or deletes patient data. Triggers on "HIPAA check", "HIPAA compliance review", Epic/EHR integrations, or any new table/field/endpoint/third-party service that stores, transmits, displays, or processes PHI.
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] HIPAA compliance review of code, architecture, or a feature before it touches PHI in production. Mandatory for any feature that creates, reads, updates, or deletes patient data. Triggers on \"HIPAA check\", \"HIPAA compliance review\", Epic/EHR integrations, or any new table/field/endpoint/third-party service that stores, transmits, displays, or processes PHI."
 ---
 
 # /hipaa-check — HIPAA Compliance Review

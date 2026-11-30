@@ -1,6 +1,6 @@
 ---
 name: e2e-tests
-description: Write and run Playwright browser/E2E tests for a Jira ticket implementation; delegates to the playwright-tests skill. Invoked by jira-story-executor STEP 5 or directly. Triggers on "run the E2E tests for PCAT-8", "write Playwright tests for this flow", "do the end-to-end / browser tests pass?".
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Write and run Playwright browser/E2E tests for a Jira ticket implementation; delegates to the playwright-tests skill. Invoked by jira-story-executor STEP 5 or directly. Triggers on \"run the E2E tests for PCAT-8\", \"write Playwright tests for this flow\", \"do the end-to-end / browser tests pass?\"."
 ---
 
 # e2e-tests

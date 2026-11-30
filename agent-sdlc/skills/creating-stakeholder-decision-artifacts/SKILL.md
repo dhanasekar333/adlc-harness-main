@@ -1,6 +1,6 @@
 ---
 name: creating-stakeholder-decision-artifacts
-description: Use when sourced technical or product material must become a stakeholder-facing artifact that enables a decision, alignment, review, or action.
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Use when sourced technical or product material must become a stakeholder-facing artifact that enables a decision, alignment, review, or action."
 ---
 
 # Creating Stakeholder Decision Artifacts

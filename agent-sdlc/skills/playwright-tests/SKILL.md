@@ -1,6 +1,6 @@
 ---
 name: playwright-testing
-description: "Playwright E2E/UI tests. Triggers: story_id, Test Cases in issue, \"write playwright tests\", \"run playwright\"."
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Playwright E2E/UI tests. Triggers: story_id, Test Cases in issue, \"write playwright tests\", \"run playwright\"."
 ---
 
 # Playwright Testing (Issue-Driven)

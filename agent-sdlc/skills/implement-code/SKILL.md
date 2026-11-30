@@ -1,6 +1,6 @@
 ---
 name: implement-code
-description: Implement code for a Jira ticket using subagent-driven development — one fresh implementer subagent per task, reviewed after each, with a broad final review at the end. Requires docs/$TICKET_KEY/tasks.md. Invoked by jira-story-executor STEP 3 or directly. Triggers on "implement PCAT-8", "build this ticket", "write the code for this plan", "code this up".
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Implement code for a Jira ticket using subagent-driven development — one fresh implementer subagent per task, reviewed after each, with a broad final review at the end. Requires docs/$TICKET_KEY/tasks.md. Invoked by jira-story-executor STEP 3 or directly. Triggers on \"implement PCAT-8\", \"build this ticket\", \"write the code for this plan\", \"code this up\"."
 ---
 
 # implement-code

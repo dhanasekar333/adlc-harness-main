@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Runs a structured code review on the current implementation. Invoked by jira-story-executor or directly. Reviews uncommitted working-tree changes, a specific ticket's changes, or a branch/PR passed via arguments. Triggers on "review my changes", "review this code", "review PR 42", "review the feature branch", "code review for PCAT-8".
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Runs a structured code review on the current implementation. Invoked by jira-story-executor or directly. Reviews uncommitted working-tree changes, a specific ticket's changes, or a branch/PR passed via arguments. Triggers on \"review my changes\", \"review this code\", \"review PR 42\", \"review the feature branch\", \"code review for PCAT-8\"."
 ---
 
 # code-review

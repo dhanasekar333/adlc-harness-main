@@ -1,6 +1,6 @@
 ---
 name: security-check
-description: General application security review of code, configuration, or a feature before production — separate from HIPAA. Covers secrets, authn/session, input handling, injection, dependencies, and third-party integrations. Triggers on "security check", "security review", or new endpoints/auth changes/file uploads/new dependencies/DB queries before a deploy.
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] General application security review of code, configuration, or a feature before production — separate from HIPAA. Covers secrets, authn/session, input handling, injection, dependencies, and third-party integrations. Triggers on \"security check\", \"security review\", or new endpoints/auth changes/file uploads/new dependencies/DB queries before a deploy."
 ---
 
 # /security-check — Security Review

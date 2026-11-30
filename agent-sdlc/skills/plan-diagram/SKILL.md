@@ -1,6 +1,6 @@
 ---
 name: plan-diagram
-description: "Mermaid diagrams (Sequence, Component, Journey) in plan comments. Grounded in real artifacts only."
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Mermaid diagrams (Sequence, Component, Journey) in plan comments. Grounded in real artifacts only."
 user-invocable: false
 disable-model-invocation: false
 ---

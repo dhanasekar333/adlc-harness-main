@@ -1,6 +1,6 @@
 ---
 name: unit-tests
-description: Write and run unit tests (Vitest frontend / pytest backend) for a Jira ticket, with mandatory TC/AC IDs embedded in every test name. Invoked by jira-story-executor STEP 4 or directly. Triggers on "run the unit tests for PCAT-8", "write Vitest unit tests for this component", "do the unit tests pass?".
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Write and run unit tests (Vitest frontend / pytest backend) for a Jira ticket, with mandatory TC/AC IDs embedded in every test name. Invoked by jira-story-executor STEP 4 or directly. Triggers on \"run the unit tests for PCAT-8\", \"write Vitest unit tests for this component\", \"do the unit tests pass?\"."
 ---
 
 # unit-tests

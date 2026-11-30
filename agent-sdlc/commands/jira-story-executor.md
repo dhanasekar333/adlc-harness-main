@@ -1,3 +1,6 @@
+---
+description: DEPRECATED v1: use /sdlc <KEY>. Legacy Jira story executor.
+---
 > **DEPRECATED (v2).** Use `/sdlc <KEY>` (or `/sdlc --all`, `/sdlc <KEY1> <KEY2>`). This legacy command stays runnable until v2 is proven, and is no longer maintained.
 
 # Jira Story Executor

@@ -1,6 +1,6 @@
 ---
 name: design-audit
-description: Generic design-system hygiene audit. Scans the codebase for hard-coded design values (colors, fonts, spacing, radii, shadows, motion) and off-system patterns. Produces a hygiene report grouped by category with file:line citations. Use whenever the user asks for a "design audit", "theming check", "design system check", "token hygiene audit", "UI consistency check", or wants to find hard-coded style values that should come from tokens. Does NOT require a design contract document.
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Generic design-system hygiene audit. Scans the codebase for hard-coded design values (colors, fonts, spacing, radii, shadows, motion) and off-system patterns. Produces a hygiene report grouped by category with file:line citations. Use whenever the user asks for a \"design audit\", \"theming check\", \"design system check\", \"token hygiene audit\", \"UI consistency check\", or wants to find hard-coded style values that should come from tokens. Does NOT require a design contract document."
 ---
 
 # Design Audit — Generic Token Hygiene

@@ -1,6 +1,6 @@
 ---
 name: backend-tests
-description: Run pytest unit and integration tests for a Jira ticket's backend artifacts. Invoked by jira-story-executor STEP 6 or directly. Triggers on "run the backend tests for PCAT-8", "test the backend / FastAPI services", "do the Python/backend tests pass for this ticket?".
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Run pytest unit and integration tests for a Jira ticket's backend artifacts. Invoked by jira-story-executor STEP 6 or directly. Triggers on \"run the backend tests for PCAT-8\", \"test the backend / FastAPI services\", \"do the Python/backend tests pass for this ticket?\"."
 ---
 
 # backend-tests

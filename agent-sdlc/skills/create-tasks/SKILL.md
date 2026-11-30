@@ -1,6 +1,6 @@
 ---
 name: create-tasks
-description: Convert an approved brainstorm or implementation plan into a structured docs/$TICKET_KEY/tasks.md via /speckit-plan. Invoked by the brainstorm skill or directly. Triggers on "turn this plan into tasks", "break this down into a task list", "create the Jira tasks for this feature".
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Convert an approved brainstorm or implementation plan into a structured docs/$TICKET_KEY/tasks.md via /speckit-plan. Invoked by the brainstorm skill or directly. Triggers on \"turn this plan into tasks\", \"break this down into a task list\", \"create the Jira tasks for this feature\"."
 ---
 
 # create-tasks

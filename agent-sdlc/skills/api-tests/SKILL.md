@@ -1,6 +1,6 @@
 ---
 name: api-testing
-description: "Jest API/integration tests. Triggers: story_id, test_type=API, \"write API tests\", \"test endpoints\"."
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Jest API/integration tests. Triggers: story_id, test_type=API, \"write API tests\", \"test endpoints\"."
 ---
 
 # API Testing (Jest, Issue-Driven, Parallel-Safe)

@@ -1,6 +1,6 @@
 ---
 name: jira-context
-description: Fetch full detail for one or more Jira tickets via the Atlassian MCP and return a structured context object for downstream skills (plan, implement, traceability). Enforces cross-project link hygiene. Triggers on "/jira-context", "fetch CAT-8", "get the next open ticket", "load ticket context", "fetch and implement".
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Fetch full detail for one or more Jira tickets via the Atlassian MCP and return a structured context object for downstream skills (plan, implement, traceability). Enforces cross-project link hygiene. Triggers on \"/jira-context\", \"fetch CAT-8\", \"get the next open ticket\", \"load ticket context\", \"fetch and implement\"."
 ---
 
 # Jira Fetch Ticket

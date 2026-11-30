@@ -1,6 +1,6 @@
 ---
 name: chat-context
-description: Build the SDLC context object from a feature description given directly in chat, with no Jira ticket. The chat-mode counterpart to jira-context — extracts title, acceptance criteria, persona, test cases, and target files from the description (asking the user for anything required but missing), derives a slug used as TICKET_KEY, and detects the project's tooling capability map. Triggers on "/chat-context", "build this feature: ...", "run the SDLC on this description", or when invoked by story-executor with no ticket key.
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Build the SDLC context object from a feature description given directly in chat, with no Jira ticket. The chat-mode counterpart to jira-context — extracts title, acceptance criteria, persona, test cases, and target files from the description (asking the user for anything required but missing), derives a slug used as TICKET_KEY, and detects the project's tooling capability map. Triggers on \"/chat-context\", \"build this feature: ...\", \"run the SDLC on this description\", or when invoked by story-executor with no ticket key."
 ---
 
 # Chat Context

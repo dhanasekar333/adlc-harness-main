@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: MANDATORY before any implementation planning. Explores ticket/feature intent, asks clarifying questions, writes docs/$TICKET_KEY/Plan.md, cuts the feature branch, then hands off to create-tasks. Triggers on "come up with an implementation plan", "create an implementation plan", "plan this ticket/story", "what's the plan for X", "how should we implement X", "fetch and implement", or any request to plan before coding.
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] MANDATORY before any implementation planning. Explores ticket/feature intent, asks clarifying questions, writes docs/$TICKET_KEY/Plan.md, cuts the feature branch, then hands off to create-tasks. Triggers on \"come up with an implementation plan\", \"create an implementation plan\", \"plan this ticket/story\", \"what's the plan for X\", \"how should we implement X\", \"fetch and implement\", or any request to plan before coding."
 ---
 
 # /brainstorm — Brainstorm Function

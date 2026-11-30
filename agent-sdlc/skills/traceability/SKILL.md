@@ -1,6 +1,6 @@
 ---
 name: traceability
-description: Verify every requirement, acceptance criterion, and test case is covered, then save a full traceability report under docs/$TICKET_KEY/. Invoked by jira-story-executor STEP 7 (after tests complete) or directly. Triggers on "check traceability for PCAT-8", "are all ACs / test cases covered?", "generate the traceability report".
+description: "[v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc] Verify every requirement, acceptance criterion, and test case is covered, then save a full traceability report under docs/$TICKET_KEY/. Invoked by jira-story-executor STEP 7 (after tests complete) or directly. Triggers on \"check traceability for PCAT-8\", \"are all ACs / test cases covered?\", \"generate the traceability report\"."
 ---
 
 # traceability

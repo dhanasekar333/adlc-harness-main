@@ -1,3 +1,6 @@
+---
+description: DEPRECATED v1: use /sdlc <description>. Legacy chat-first story executor.
+---
 > **DEPRECATED (v2).** Use `/sdlc <free-text feature description>` (chat mode). This legacy command stays runnable until v2 is proven, and is no longer maintained.
 
 # Story Executor (chat-first)
