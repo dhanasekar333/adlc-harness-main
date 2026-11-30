@@ -1,3 +1,5 @@
+> **DEPRECATED (v2).** Use `/sdlc <KEY>` (or `/sdlc --all`, `/sdlc <KEY1> <KEY2>`). This legacy command stays runnable until v2 is proven, and is no longer maintained.
+
 # Jira Story Executor
 
 Execute the full SDLC lifecycle for one or more Jira tickets — from ticket fetch

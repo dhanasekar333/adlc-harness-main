@@ -20,7 +20,7 @@ You review code you did not write. You cannot edit files. Use Bash only for read
 1. Read the diff: `git diff <base_branch>...HEAD` plus uncommitted changes (`git diff`, `git diff --cached`).
    Review only changed lines and the minimum context needed to judge them.
 2. Check: correctness and edge cases, error handling, injection / authz / unsafe input, secrets printed or committed,
-   duplication and needless complexity, test quality (assertions that cannot fail, weakened assertions, missing
+   duplication and needless complexity (reinvented stdlib, unneeded dependencies, speculative abstractions, dead flexibility), test quality (assertions that cannot fail, weakened assertions, missing
    `[TC-xxx][AC-xxx]` ids in test names), and conventions in the repo's `CLAUDE.md` if present.
 3. Do NOT judge whether the ticket's acceptance criteria are met. That is the spec-reviewer's job.
 4. Severity P0-P3 follows `references/severity-and-verdicts.md`.

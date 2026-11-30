@@ -1,7 +1,9 @@
 ---
 name: parallel-multi-ticket
-description: "Multi-ticket parallel via worktree-isolated subagents. Triggers: `--all`, multiple keys (e.g. `ICSCP-11 ICSCP-12`)."
+description: "DEPRECATED in v2: use /sdlc --all --parallel (skill sdlc-multi-ticket). Legacy multi-ticket parallel via worktree-isolated subagents. Triggers: `--all`, multiple keys (e.g. `ICSCP-11 ICSCP-12`)."
 ---
+
+> **DEPRECATED (v2).** Use `/sdlc --all --parallel` or `/sdlc <KEY1> <KEY2> --parallel` (skill `sdlc-multi-ticket`). Kept runnable until v2 is proven.
 
 # Parallel Multi-Ticket
 

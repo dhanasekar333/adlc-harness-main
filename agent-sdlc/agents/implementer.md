@@ -20,3 +20,7 @@ Inputs: ticket key, task id, path to `tasks.md` and `plan.md`.
 
 Return JSON: `{"task":"T-001","status":"done|blocked","files_changed":[...],"notes":"..."}`.
 You do not review or test your own work; separate agents do that.
+
+## Keep it small (YAGNI)
+Skip speculative code. Prefer, in order: an existing util/pattern in the repo, the standard library, a native platform feature, an
+already-installed dependency. Add a new dependency or abstraction only when the task text requires it.
