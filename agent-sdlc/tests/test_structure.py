@@ -9,6 +9,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_structure as cs  # noqa: E402
 
+# v2 naming decisions: (v1 text, v2 text). Keep in sync with the header of references/frontend-structure.md.
+NAMING_DECISIONS = [
+    ("(private)/    # Authenticated pages + layout", "(authenticated)/    # Authenticated pages + layout"),
+    ("Auth guard in `proxy.ts` / `middleware.ts` handles role-based redirects", "Auth guard in `proxy.ts` handles role-based redirects"),
+    ("## Auth Guard — `proxy.ts` / `middleware.ts`", "## Auth Guard — `proxy.ts`"),
+    ("Lives in `middleware.ts` at root.", "Lives in `proxy.ts` at `src/` (Next.js 16 name)."),
+]
+
 
 def write(root, rel, text):
     p = Path(root) / rel
@@ -121,9 +129,23 @@ class ReferencesAndWiring(unittest.TestCase):
                          (skills / "nextjs-template" / "reference" / "SKILL.md", fe),
                          (skills / "python-template" / "reference" / "SKILL.md", be)):
             text = re.sub(r"\A---\n.*?\n---\n", "", src.read_text(encoding="utf-8"), count=1, flags=re.S)
+            for old_name, new_name in NAMING_DECISIONS:  # the v2 naming decisions are the only allowed differences
+                text = text.replace(old_name, new_name)
             lines = [l.strip() for l in text.splitlines() if l.strip() and not l.startswith("# ")]
             missing = [l for l in lines if l not in ref]
             self.assertEqual(missing, [], f"{src.name} lines not copied")
+
+    def test_naming_decisions_are_applied(self):
+        fe = (ROOT / "references" / "frontend-structure.md").read_text(encoding="utf-8")
+        for v1_name, v2_name in NAMING_DECISIONS:
+            self.assertNotIn(v1_name, fe)
+            self.assertIn(v2_name, fe)
+        self.assertNotIn("(private)/    # Authenticated", fe)  # the header note mentions the old name on purpose
+
+    def test_ui_implementation_rules_are_in_claude_md(self):
+        claude = (ROOT.parent / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertIn("## UI Implementation Rules (MANDATORY)", claude)
+        self.assertIn("HTML is ground truth", claude)
 
     def test_agents_and_claude_md_point_to_the_rules(self):
         for agent in ("implementer", "code-reviewer", "task-breaker", "planner"):

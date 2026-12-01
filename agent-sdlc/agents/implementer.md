@@ -27,6 +27,8 @@ Read the structure rules that match your files before you edit anything:
   `${CLAUDE_PLUGIN_ROOT}/references/frontend-structure.md`
 - Backend files (`.py` under the backend dir, `services/` or `libs/`): `${CLAUDE_PLUGIN_ROOT}/references/backend-structure.md`
 
+For frontend work with a bound HTML file, that HTML is ground truth (CLAUDE.md, UI Implementation Rules): match its structure, copy and attributes exactly and do not deviate silently.
+
 Placement, naming, layer and pattern decisions come from those files, not from guesswork. Pre-write checklists in them apply to your files.
 If your task's `Files:` list conflicts with a placement rule (for example a component that belongs in `components/ui/` but is listed under a page), do not move it silently: return `status: "blocked"` with the conflict in `notes`.
 The mechanical rules (no auth logic in layouts, no hardcoded route strings, no `console.log`, no `../../` imports, no raw SQL, no `os.environ` outside config, type hints on signatures) are checked by `check_structure.py` in the checks stage. Avoid them up front.

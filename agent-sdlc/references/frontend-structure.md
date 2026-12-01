@@ -1,5 +1,8 @@
 # Frontend structure: component placement
 
+> **v2 naming decisions** (applied on top of the verbatim v1 text):
+> - Route group for authenticated pages is `(authenticated)/`, not `(private)/`.
+> - Next.js auth middleware file is `proxy.ts` (Next.js 16). `middleware.ts` is only for SvelteKit/Nuxt in the table below.
 > Copied verbatim from `skills/component-architecture/SKILL.md` (v1 skill). The v1 skill file stays in place; edit the rules here.
 
 ## Component Architecture (Generic)
@@ -314,11 +317,11 @@ export const ROLE_A_PATH   = { HOME: '/<role-a>/dashboard' };
 export const ROLE_B_PATH   = { HOME: '/<role-b>/dashboard' };
 ```
 
-Auth guard in `proxy.ts` / `middleware.ts` handles role-based redirects — **never** in layout files.
+Auth guard in `proxy.ts` handles role-based redirects — **never** in layout files.
 
 ---
 
-## Auth Guard — `proxy.ts` / `middleware.ts`
+## Auth Guard — `proxy.ts`
 
 All authentication-based redirects are handled in the framework's edge middleware (`proxy.ts` for Next.js, `middleware.ts` for SvelteKit, `+middleware.ts` for Nuxt, route loaders for Remix with care), **not** in layout files.
 
@@ -480,7 +483,7 @@ This skill enforces coding standards, architectural conventions, and design prac
 ```
 frontend/src/
 ├── app/
-│   ├── (private)/    # Authenticated pages + layout
+│   ├── (authenticated)/    # Authenticated pages + layout
 │   └── (public)/     # Unauthenticated pages + layout
 ├── components/
 │   ├── hoc/          # main-layout.tsx, header.tsx, footer.tsx
@@ -840,7 +843,7 @@ const memoizedFn = useCallback(() => { doSomething(); }, [dependencies]);
 
 ## 🌐 Middleware (Proxy) Pattern
 
-Used for auth checks, role-based routing, and redirects. Lives in `middleware.ts` at root.
+Used for auth checks, role-based routing, and redirects. Lives in `proxy.ts` at `src/` (Next.js 16 name).
 
 ```ts
 export default async function middleware(request: NextRequest): Promise<NextResponse> {
