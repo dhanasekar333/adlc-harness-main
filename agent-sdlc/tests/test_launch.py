@@ -31,6 +31,23 @@ class LaunchContracts(unittest.TestCase):
             self.assertIn("KEY", section, skill.parent.name)
             self.assertTrue(LAUNCH.search(section), f"{skill.parent.name} contract has no subagent_type")
 
+    def test_parameterised_agents_are_launched_with_their_parameter(self):
+        """reviewer needs AXIS (quality|spec); auditor needs AUDIT (security|a11y|design|hipaa)."""
+        review = (ROOT / "skills" / "sdlc-review" / "SKILL.md").read_text(encoding="utf-8")
+        for axis in ("AXIS: quality", "AXIS: spec"):
+            self.assertIn(axis, review)
+        audit = (ROOT / "skills" / "sdlc-audit" / "SKILL.md").read_text(encoding="utf-8")
+        for kind in ("AUDIT: security", "AUDIT: a11y", "AUDIT: design", "AUDIT: hipaa"):
+            self.assertIn(kind, audit)
+        for agent, params in (("reviewer", ("quality", "spec")), ("auditor", ("security", "a11y", "design", "hipaa"))):
+            body = (ROOT / "agents" / f"{agent}.md").read_text(encoding="utf-8")
+            for value in params:
+                self.assertIn(value, body, f"{agent} does not describe {value}")
+
+    def test_agents_that_were_folded_into_skills_stay_gone(self):
+        self.assertEqual(
+            AGENTS, {"planner", "implementer", "test-writer", "mockup-builder", "reviewer", "auditor"})
+
     def test_every_agent_is_launched_by_some_skill_or_is_a_known_script_only_agent(self):
         launched = set()
         for skill in SKILLS:

@@ -95,18 +95,18 @@ Because a killed run leaves a stage `running`, `--resume` returns that stage aga
 | sdlc-plan | planner | diagram (check), state, verify_artifacts | templates/plan.md (via planner) |
 | sdlc-mockup | mockup-builder | state, verify_artifacts | templates/ (none directly) |
 | sdlc-decision-brief | none | diagram (svg), validate_brief, state, verify_artifacts | templates/decision-brief.html |
-| sdlc-tasks | task-breaker | check_tasks, state, verify_artifacts | templates/tasks.md (via task-breaker) |
+| sdlc-tasks | none (the skill writes tasks.md itself) | check_tasks, state, verify_artifacts | templates/tasks.md, frontend-structure.md, backend-structure.md |
 | sdlc-implement | implementer (one per task) | check_scope, check_tasks, state, verify_artifacts | templates/tasks.md |
 | sdlc-checks | implementer (fixes only) | run_checks (includes check_structure), gates, state, verify_artifacts | frontend-structure.md, backend-structure.md (via implementer) |
-| sdlc-review | code-reviewer, spec-reviewer, implementer (fixes) | make_diff, record_summary, gates, state, verify_artifacts | references/severity-and-verdicts.md (via agents) |
+| sdlc-review | reviewer (AXIS quality and AXIS spec), implementer (fixes) | make_diff, record_summary, gates, state, verify_artifacts | references/severity-and-verdicts.md (via reviewer) |
 | sdlc-test | test-writer per tier, implementer (fixes) | capabilities, run_tier, evidence_copy, build_traceability, gates | references/test-conventions.md (via test-writer) |
-| sdlc-audit | security-auditor, a11y-auditor, design-auditor, hipaa-auditor | make_diff, record_summary, gates, state, verify_artifacts | references/*-checklist.md (via auditors) |
+| sdlc-audit | auditor (AUDIT security, a11y, design, hipaa) | make_diff, record_summary, gates, state, verify_artifacts | references/*-checklist.md (via auditor) |
 | sdlc-ship | none (you confirm each step) | gates, changed_files, pr_body, adf, jira_lint, state, verify_artifacts | none |
-| sdlc-docs | docs-drafter | record_summary, adf, jira_lint, state, verify_artifacts | templates/confluence-page.md (via docs-drafter) |
+| sdlc-docs | none (the skill drafts confluence-draft.md itself) | record_summary, adf, jira_lint, state, verify_artifacts | templates/confluence-page.md |
 | sdlc-multi-ticket | none (launches per-ticket waves) | ticket_graph, worktree_setup | references/parallel-waves.md |
 | commands/sdlc.md | none | resolve_mode, dry_run, slug_branch, state, gates, ticket_graph, verify_artifacts | references/mode-matrix.md (cited) |
 
-## 4. Agents (`agents/`, 12 files)
+## 4. Agents (`agents/`, 6 files)
 
 Each agent is a markdown file with frontmatter (`name`, `description`, `tools`, `disallowedTools`, `model`, `maxTurns`).
 The description is what the model reads to decide when to use it.
@@ -114,17 +114,11 @@ The description is what the model reads to decide when to use it.
 | Agent | Launched by | Tools | Reads | Writes or returns | Uses |
 |---|---|---|---|---|---|
 | planner | sdlc-plan (twice: questions, then plan) | Read, Grep, Glob, Write | state.json context, code | pass 1: questions JSON. Pass 2: `plan.md` and facts JSON | templates/plan.md |
-| task-breaker | sdlc-tasks | Read, Grep, Glob, Write | plan.md, state.json | `tasks.md`, then a count | templates/tasks.md; check_tasks runs after it |
 | implementer | sdlc-implement, and sdlc-checks / sdlc-review / sdlc-test for fixes | Read, Grep, Glob, Edit, Write, Bash | one task, plan.md, the files in `Files:` | source code for that task, JSON status | CLAUDE.md; check_scope checks its edits |
 | test-writer | sdlc-test (one per tier) | Read, Grep, Glob, Edit, Write, Bash | state.json criteria, plan.md (not the code, for behaviour) | test files, JSON test list | references/test-conventions.md |
 | mockup-builder | sdlc-mockup | Read, Grep, Glob, Write | plan.md, design tokens | `mockup.html` | none |
-| code-reviewer | sdlc-review | Read, Grep, Glob (no Bash, no Write) | `.raw/change.diff` | JSON verdict and findings | references/severity-and-verdicts.md; record_summary stores it |
-| spec-reviewer | sdlc-review | Read, Grep, Glob | `.raw/change.diff`, acceptance criteria in state.json, bound HTML | JSON verdict and findings | record_summary stores it |
-| security-auditor | sdlc-audit (always) | Read, Grep, Glob | `.raw/change.diff` | JSON findings and a report | references/security-checklist.md |
-| a11y-auditor | sdlc-audit (if has_ui) | Read, Grep, Glob | `.raw/change.diff` | JSON findings and a report | references/a11y-checklist.md |
-| design-auditor | sdlc-audit (if has_ui) | Read, Grep, Glob | `.raw/change.diff`, mockup | JSON findings and a report | references/design-checklist.md |
-| hipaa-auditor | sdlc-audit (if has_phi) | Read, Grep, Glob | `.raw/change.diff` | JSON findings and a report | references/hipaa-checklist.md |
-| docs-drafter | sdlc-docs (Jira mode only) | Read, Grep, Glob, Write | docs/KEY files | `confluence-draft.md` | templates/confluence-page.md |
+| reviewer | sdlc-review (twice: AXIS quality, AXIS spec), pr-review | Read, Grep, Glob (no Bash, no Write) | `.raw/change.diff`; the spec axis also reads state.json acceptance criteria and the bound HTML | JSON verdict and findings | references/severity-and-verdicts.md and the structure references (quality axis); record_summary stores it |
+| auditor | sdlc-audit, once per type (security always; a11y and design if has_ui; hipaa if has_phi), pr-review | Read, Grep, Glob | `.raw/change.diff`; design also reads the mockup | JSON findings and a report | the checklist for its AUDIT input: security-checklist.md, a11y-checklist.md, design-checklist.md, hipaa-checklist.md |
 
 Notes:
 - Reviewers and auditors have no Bash, so they cannot run `git`. `make_diff.py` writes the change set for them.
@@ -142,14 +136,14 @@ Each skill ends with the same footer: `verify_artifacts.py --stage <id>`, then `
 | sdlc-plan | Runs the planner twice (questions, then plan). Records facts (has_ui, has_schema, has_phi, has_figma, tiers not applicable). Writes `plan-diagram.md` and checks it with `diagram.py check`. |
 | sdlc-mockup | Skipped when has_ui is false. Runs mockup-builder. Rejects a mockup with remote assets. |
 | sdlc-decision-brief | Renders the plan diagram to SVG, fills the brief template, validates it, then asks you APPROVED / REJECTED / SUGGESTIONS. Only you can approve. |
-| sdlc-tasks | Runs task-breaker, validates with check_tasks, then creates the task list. Tasks are created only after approval. |
+| sdlc-tasks | Writes tasks.md itself from the template (no agent), validates it with check_tasks, then creates the task list. Tasks are created only after approval. |
 | sdlc-implement | Runs one implementer per task, in dependency waves. Only `[P]` tasks with no shared files run together. check_scope flags edits outside `Files:`. |
 | sdlc-checks | Runs static checks and the secret scan (run_checks). Failures go to an implementer. A missing tool is reported as skipped, never as passed. |
-| sdlc-review | Builds the change set (make_diff). Runs code-reviewer and spec-reviewer in one message. Stores JSON with record_summary. Fixes go to an implementer, then a fresh review. Up to 3 rounds. |
+| sdlc-review | Builds the change set (make_diff). Launches reviewer twice in one message (AXIS quality and AXIS spec). Stores JSON with record_summary. Fixes go to an implementer, then a fresh review. Up to 3 rounds. |
 | sdlc-test | Runs test-writer per applicable tier, then run_tier (unit, api, e2e). Copies screenshots (evidence_copy), builds the traceability matrix, then gates. Zero tests or a skipped test fails. |
-| sdlc-audit | Runs security-auditor always, a11y and design when has_ui, hipaa when has_phi. Stores each result and writes its report. |
+| sdlc-audit | Launches auditor once per type: security always, a11y and design when has_ui, hipaa when has_phi. Stores each result and writes its report. |
 | sdlc-ship | Checks the PR gates. You confirm. Stages files by name (never `git add -A`), commits, pushes, writes the PR body (pr_body). In Jira mode it builds and lints the Jira comment. |
-| sdlc-docs | Jira mode only. docs-drafter writes the draft, then the v1 `confluence` skill publishes it. Records the URL. |
+| sdlc-docs | Jira mode only. Drafts the documentation itself (no agent), then the v1 `confluence` skill publishes it. Records the URL. |
 | sdlc-multi-ticket | For several tickets: ticket_graph gives the waves and base branches; worktree_setup gives each ticket its own ports and test DB. The main thread runs each wave. |
 
 Two v1 skills are reused unchanged: `figma-ui-check` (stage figma), `supabase-migrations` (stage migrate). `confluence`
@@ -238,23 +232,23 @@ Rules that agents and skills point to. Each file is a rulebook; nothing parses t
 | parallel-waves.md | sdlc-multi-ticket | Phases A, B, C for parallel tickets, base-branch rules |
 | test-conventions.md | test-writer | Test names with TC and AC ids, tier layout, screenshot rules |
 | ticket-format.md | sdlc-context | What a ticket must contain before work starts |
-| security-checklist.md | security-auditor | What the security audit looks for |
-| a11y-checklist.md | a11y-auditor | WCAG 2.2 AA checks for UI |
-| design-checklist.md | design-auditor | Design-system checks, and the diagram palette |
-| hipaa-checklist.md | hipaa-auditor | PHI handling checks |
+| security-checklist.md | auditor (AUDIT security) | What the security audit looks for |
+| a11y-checklist.md | auditor (AUDIT a11y) | WCAG 2.2 AA checks for UI |
+| design-checklist.md | auditor (AUDIT design) | Design-system checks, and the diagram palette |
+| hipaa-checklist.md | auditor (AUDIT hipaa) | PHI handling checks |
 | jira-adf.md | sdlc-ship, sdlc-docs | Posting to Jira safely (ADF, links, no bare ticket keys) |
 | naming-conventions.md | sdlc-context (and slug_branch.py) | Slug and branch naming |
-| frontend-structure.md | implementer (before frontend code), code-reviewer (placement judgement), planner, task-breaker | Component placement, the 4 extraction layers, layout stack, middleware-only auth, route constants, Next.js conventions. Copied verbatim from the v1 skills. |
-| backend-structure.md | implementer (before backend code), code-reviewer, planner, task-breaker | Python / FastAPI layout (libs and services), routes module files, service vs repository vs router, typing and import rules. Copied verbatim from the v1 python-template. |
+| frontend-structure.md | implementer (before frontend code), reviewer (placement judgement), planner, sdlc-tasks | Component placement, the 4 extraction layers, layout stack, middleware-only auth, route constants, Next.js conventions. Copied verbatim from the v1 skills. |
+| backend-structure.md | implementer (before backend code), reviewer, planner, sdlc-tasks | Python / FastAPI layout (libs and services), routes module files, service vs repository vs router, typing and import rules. Copied verbatim from the v1 python-template. |
 
 ## 9. Templates (`templates/`, 5 files)
 
 | File | Filled in by | Used for |
 |---|---|---|
 | plan.md | planner | `docs/KEY/plan.md`. Every AC appears in a coverage table with its tier. |
-| tasks.md | task-breaker | `docs/KEY/tasks.md`. The format check_tasks.py reads: `- [ ] T-001 [P] (depends: ...)`, then Files, Covers, Acceptance. |
+| tasks.md | sdlc-tasks (written by the skill) | `docs/KEY/tasks.md`. The format check_tasks.py reads: `- [ ] T-001 [P] (depends: ...)`, then Files, Covers, Acceptance. |
 | decision-brief.html | sdlc-decision-brief | The approval brief. Sections: decision, problem, plan (holds the SVG), tradeoffs, evidence, risks, next. Every claim row has a `data-status`. |
-| confluence-page.md | docs-drafter | The documentation draft (Jira mode). |
+| confluence-page.md | sdlc-docs (written by the skill) | The documentation draft (Jira mode). |
 | ticket-template.md | sdlc-context | The shape a complete ticket should have |
 
 ## 10. Config, command, manifest, tests, docs
@@ -289,7 +283,7 @@ For a ticket or slug `KEY`, everything lives in `docs/KEY/`:
 | plan-diagram.svg | diagram.py svg |
 | mockup.html | mockup-builder |
 | plan-decision-brief.html | sdlc-decision-brief, checked by validate_brief.py |
-| tasks.md | task-breaker, checked by check_tasks.py |
+| tasks.md | the main thread via sdlc-tasks, checked by check_tasks.py |
 | implementation-report.md | sdlc-implement |
 | checks-summary.json | run_checks.py |
 | review-summary.json | record_summary.py (review) |
@@ -298,7 +292,7 @@ For a ticket or slug `KEY`, everything lives in `docs/KEY/`:
 | traceability-summary.json, traceability-report.md | build_traceability.py |
 | audits-summary.json, `<name>-report.md` | record_summary.py (audit), sdlc-audit |
 | pr-body.md | pr_body.py |
-| docs-summary.json, confluence-draft.md | record_summary.py (docs), docs-drafter |
+| docs-summary.json, confluence-draft.md | record_summary.py (docs), the main thread via sdlc-docs |
 | `.raw/change.diff`, `.raw/change-files.txt` | make_diff.py |
 
 Tests in the fixture also left `.raw/` and `evidence/`. They are not part of the plugin.
@@ -327,7 +321,7 @@ Open:
 3. sdlc-plan: planner asks questions, you answer, planner writes `plan.md` and facts. The main thread writes `plan-diagram.md`. `diagram.py check` must pass.
 4. sdlc-mockup (has_ui): mockup-builder writes `mockup.html`.
 5. sdlc-decision-brief: `diagram.py svg` makes the SVG, the brief is filled and checked by `validate_brief.py`. You approve.
-6. Branch created. sdlc-tasks: task-breaker writes `tasks.md`, `check_tasks.py` checks it.
+6. Branch created. sdlc-tasks writes `tasks.md` itself, `check_tasks.py` checks it.
 7. sdlc-implement: one implementer per task. `check_scope.py` after each wave.
 8. sdlc-checks: `run_checks.py`. sdlc-review: `make_diff.py`, then the two reviewers, stored by `record_summary.py`.
 9. sdlc-test: test-writer per tier, `run_tier.py` for unit, api and e2e, `evidence_copy.py`, `build_traceability.py`.

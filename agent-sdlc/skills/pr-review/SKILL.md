@@ -22,13 +22,18 @@ Summarize in one sentence: what does this PR accomplish?
 
 ## Phase 2 — Code Quality Review
 
-Launch the `code-reviewer` agent (read-only, returns JSON `{verdict, findings[]}`; every finding has `evidence`).
-Present its findings to the user grouped by severity (P0-P3, see `references/severity-and-verdicts.md`).
+The reviewers have no Bash tool, so first write the change set: `python "${CLAUDE_PLUGIN_ROOT}/scripts/make_diff.py" --key pr-review`
+(creates `docs/pr-review/.raw/change.diff` and `change-files.txt`).
+
+Launch the `reviewer` agent twice in one message (read-only, each returns JSON `{verdict, findings[]}`; every finding has `evidence`):
+- `subagent_type: reviewer`, inputs `AXIS: quality`, `KEY: pr-review`, `STATE: none`, `DIFF: docs/pr-review/.raw/change.diff`, `FILES: docs/pr-review/.raw/change-files.txt`.
+- `subagent_type: reviewer`, same inputs with `AXIS: spec` only when the PR has acceptance criteria to check against (otherwise skip).
+Present the findings to the user grouped by severity (P0-P3, see `references/severity-and-verdicts.md`).
 This is an ad-hoc review: it does not write `docs/<KEY>/review-summary.json` and does not set any gate.
 
 ## Phase 3 — Security Check
 
-Launch the `security-auditor` agent (read-only, returns JSON `{audit, verdict, findings[]}`) on:
+Launch the `auditor` agent with `AUDIT: security` (`subagent_type: auditor`, same `KEY`, `DIFF` and `FILES` inputs as above; read-only, returns JSON `{audit, verdict, findings[]}`) on:
 
 - Any route/controller/handler changes
 - Authentication or authorization changes

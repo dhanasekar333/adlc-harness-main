@@ -2,7 +2,7 @@
 """Mechanical checks for the code-structure rules in references/frontend-structure.md and references/backend-structure.md.
 
 Only rules that can be decided from the text of one file are here. Judgement calls (is this component in the right
-layer, is this a duplicate) stay with the code-reviewer agent. Runs on the changed files only.
+layer, is this a duplicate) stay with the reviewer agent. Runs on the changed files only.
 Violations fail the `structure` check, which feeds CHECKS_PASSED.
 
 Usage: check_structure.py --key K     (reads the change set, writes nothing)

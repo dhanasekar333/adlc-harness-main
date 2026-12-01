@@ -26,7 +26,7 @@ The structure rules are in two references. They are the main standard for new co
 - Frontend (components, layouts, routes, Next.js conventions): `agent-sdlc/references/frontend-structure.md`
 - Backend (Python / FastAPI, libs and services layout): `agent-sdlc/references/backend-structure.md`
 
-Enforcement: `scripts/check_structure.py` checks the mechanical rules on every changed file (part of CHECKS_PASSED). The code-reviewer checks placement and pattern judgement against the same files. The implementer reads them before writing code.
+Enforcement: `scripts/check_structure.py` checks the mechanical rules on every changed file (part of CHECKS_PASSED). The reviewer (quality axis) checks placement and pattern judgement against the same files. The implementer reads them before writing code.
 
 ## UI Implementation Rules (MANDATORY)
 
@@ -38,7 +38,7 @@ The provided HTML file is the binding spec for every frontend ticket. No excepti
 4. **Verify before merge**: attach a side-by-side diff (HTML vs. rendered DOM or Playwright snapshot). Zero unresolved deltas.
 5. **Tests encode the contract**: assert on exact copy, attributes, structure from the HTML. Test names reference the HTML section (e.g. `[HTML-LOGIN-FORM] email input has type="email" required`).
 
-Enforced by: the planner (rule 3), the spec-reviewer (rules 1, 2, 5) and the e2e tests (rule 4 evidence).
+Enforced by: the planner (rule 3), the reviewer (spec axis, rules 1, 2, 5) and the e2e tests (rule 4 evidence).
 
 ## Coding rules (project-wide)
 - Never print, log or commit secrets. Only browser-safe prefixed variables (e.g. `NEXT_PUBLIC_`) reach the browser.

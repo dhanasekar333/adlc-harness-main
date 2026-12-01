@@ -166,9 +166,11 @@ class ReferencesAndWiring(unittest.TestCase):
         self.assertEqual(names(tree_v1), names(tree_v2))
 
     def test_agents_and_claude_md_point_to_the_rules(self):
-        for agent in ("implementer", "code-reviewer", "task-breaker", "planner"):
+        for agent in ("implementer", "reviewer", "planner"):
             text = (ROOT / "agents" / f"{agent}.md").read_text(encoding="utf-8")
             self.assertTrue("frontend-structure.md" in text and "backend-structure.md" in text, agent)
+        tasks = (ROOT / "skills" / "sdlc-tasks" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue("frontend-structure.md" in tasks and "backend-structure.md" in tasks, "sdlc-tasks")
         claude = (ROOT.parent / "CLAUDE.md").read_text(encoding="utf-8")
         self.assertIn("frontend-structure.md", claude)
         self.assertIn("backend-structure.md", claude)

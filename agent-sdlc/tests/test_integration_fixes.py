@@ -90,7 +90,7 @@ class DryRunAndResume(unittest.TestCase):
 class ReadOnlyAgents(unittest.TestCase):
     def test_reviewers_and_auditors_have_no_bash_or_write_tools(self):
         import re
-        for name in ("code-reviewer", "spec-reviewer", "security-auditor", "a11y-auditor", "design-auditor", "hipaa-auditor"):
+        for name in ("reviewer", "auditor"):
             fm = (ROOT / "agents" / f"{name}.md").read_text(encoding="utf-8").split("---")[1]
             tools = re.search(r"^tools:\s*(.*)$", fm, re.M).group(1)
             self.assertEqual(sorted(t.strip() for t in tools.split(",")), ["Glob", "Grep", "Read"], name)
