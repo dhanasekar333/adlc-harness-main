@@ -14,5 +14,5 @@
   "deviations": [], "decisions": []
 }
 ```
-Rules: only `scripts/state.py` writes this file. Subagents receive the path, never copies of values.
+Rules: only `scripts/state.py` writes this file (enforced by `hooks/guard_state.py`, which blocks Write, Edit and shell writes to it). Subagents receive the path, never copies of values.
 Facts are recorded by the planner after the plan is approved; conditional stages skip only when a fact is explicitly False.

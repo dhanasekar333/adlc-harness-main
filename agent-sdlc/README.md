@@ -44,7 +44,7 @@ python scripts/state.py waive --key ICSCP-8 --flag E2E_PASSED --reason "staging 
 ```
 
 ## Safety hooks
-Block writes to `.env*` (not `.env.example`) and key files, shell redirects into `.env`, `git add .` / `-A`, and force pushes.
+Block writes to `.env*` (not `.env.example`) and key files, shell redirects into `.env`, `git add .` / `-A`, and force pushes. A fourth hook (`guard_state.py`) blocks direct writes to `docs/<KEY>/state.json`, `*-summary.json`, `.raw/` and `evidence/manifest.json`, so gates can only be fed by the pipeline scripts. It covers the Write, Edit and MultiEdit tools and common shell writes; it cannot see code that writes the file from inside another program.
 Reviewers and auditors have no Bash/Write/Edit tools; they read `docs/<KEY>/.raw/change.diff` made by `scripts/make_diff.py`.
 
 ## Extend

@@ -18,6 +18,7 @@ Do not restate them here. Start with:
 ## Enforced by hooks (`agent-sdlc/hooks/`)
 - Writes to `.env*` (except `.env.example`), key files and credentials are blocked, via the Write tool and via shell redirects.
 - `git add .` / `git add -A` and force pushes are blocked.
+- `docs/<KEY>/state.json`, `*-summary.json`, `.raw/` and `evidence/manifest.json` cannot be written by Write, Edit or shell redirects; only the pipeline scripts write them (`hooks/guard_state.py`).
 - Python files are auto-formatted after edit.
 Nothing else is claimed as enforced. Anything not in this list is a convention.
 

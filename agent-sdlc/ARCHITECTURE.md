@@ -206,13 +206,14 @@ Scripts print JSON, so the conductor can read them. Exit codes are 0 for ok and 
 Shared code: `sdlc_common.py` (config loading, paths, safe command runner that strips colour codes, JSON helpers,
 status signals, UTF-8 output for Windows). Almost every script imports it.
 
-## 7. Hooks (`hooks/`, 5 files)
+## 7. Hooks (`hooks/`, 6 files)
 
 | File | Type | Does |
 |---|---|---|
 | hooks.json | Config | Wires the hooks below to events. Every command runs through `run.sh` with `"shell": "bash"`. |
 | run.sh | Launcher | Finds a working Python 3 (`python3`, `python`, `py`) and runs the named hook. Needed so the same config works on Windows and macOS or Linux. |
 | guard_secrets.py | PreToolUse on Write, Edit, MultiEdit | Blocks writes to sensitive files by name: `.env*` (except `.example`), `.pem`, `.key`, `.p12`, `credentials.json`, similar. Exit 2 blocks. It does not read file contents. |
+| guard_state.py | PreToolUse on Write, Edit, MultiEdit and Bash | Blocks direct writes to `docs/<KEY>/state.json`, `*-summary.json`, `.raw/` and `evidence/manifest.json`, by the file tools and by shell redirects, `tee`, `sed -i`, `cp` and `mv`. Gates trust these files, so only the pipeline scripts may write them. Does not see a program that writes the file from inside itself. |
 | guard_commands.py | PreToolUse on Bash | Blocks writing into `.env` (including `echo >> .env`), `git add .` and `git add -A`, and force pushes. |
 | format_python.py | PostToolUse on Write, Edit | Formats edited `.py` files with ruff if installed. Never blocks. |
 
