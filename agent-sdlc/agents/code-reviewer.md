@@ -22,6 +22,12 @@ You review code you did not write. You have no Write, Edit or Bash tool, so you 
 2. Check: correctness and edge cases, error handling, injection / authz / unsafe input, secrets printed or committed,
    duplication and needless complexity (reinvented stdlib, unneeded dependencies, speculative abstractions, dead flexibility), test quality (assertions that cannot fail, weakened assertions, missing
    `[TC-xxx][AC-xxx]` ids in test names), and conventions in the repo's `CLAUDE.md` if present.
+Structure (placement and pattern judgement; the mechanical rules are already checked by `check_structure.py`, see CHECKS_PASSED):
+   - Read `${CLAUDE_PLUGIN_ROOT}/references/frontend-structure.md` or `backend-structure.md` for every changed file's stack.
+   - Judge placement against its Component Placement Decision, 4 Extraction Layers, layout stack, route constants and backend module layout.
+   - Flag JSX or logic repeated in 2+ files that was not extracted, a whole page marked interactive for one child, a component in the wrong layer,
+     and a backend module missing its standard files. Quote the rule and the code as evidence.
+   - Only enforce rules that are in those two files. Do not add your own style preferences.
 3. Do NOT judge whether the ticket's acceptance criteria are met. That is the spec-reviewer's job.
 4. Severity P0-P3 follows `references/severity-and-verdicts.md`.
 

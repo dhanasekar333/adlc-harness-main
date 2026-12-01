@@ -21,6 +21,13 @@ Do not restate them here. Start with:
 - Python files are auto-formatted after edit.
 Nothing else is claimed as enforced. Anything not in this list is a convention.
 
+## Code structure (required)
+The structure rules are in two references. They are the main standard for new code:
+- Frontend (components, layouts, routes, Next.js conventions): `agent-sdlc/references/frontend-structure.md`
+- Backend (Python / FastAPI, libs and services layout): `agent-sdlc/references/backend-structure.md`
+
+Enforcement: `scripts/check_structure.py` checks the mechanical rules on every changed file (part of CHECKS_PASSED). The code-reviewer checks placement and pattern judgement against the same files. The implementer reads them before writing code.
+
 ## Coding rules (project-wide)
 - Never print, log or commit secrets. Only browser-safe prefixed variables (e.g. `NEXT_PUBLIC_`) reach the browser.
 - Tests live in their tier's directory under the frontend/backend dirs from `sdlc.config.json`; never at repo root.

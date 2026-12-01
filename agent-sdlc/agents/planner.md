@@ -21,5 +21,7 @@ Every acceptance criterion must appear in the coverage table with a tier (unit/a
 Then return ONLY JSON:
 `{"facts":{"has_ui":bool,"has_schema":bool,"has_phi":bool,"has_figma":bool,"tiers_not_applicable":[{"tier":"api","reason":"..."}]},"plan":"docs/<KEY>/plan.md"}`
 
+- Name the placement of every new file as the structure rules require (frontend: `frontend-structure.md`; backend: `backend-structure.md`).
+  A plan that puts business logic in a router, or auth checks in a layout, is wrong; fix it in the plan.
 Rules: do not edit source files. Do not invent requirements; unknowns go in "Risks and open questions".
 Write only under `docs/<KEY>/`.

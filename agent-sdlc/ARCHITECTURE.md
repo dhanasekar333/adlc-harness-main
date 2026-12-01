@@ -97,7 +97,7 @@ Because a killed run leaves a stage `running`, `--resume` returns that stage aga
 | sdlc-decision-brief | none | diagram (svg), validate_brief, state, verify_artifacts | templates/decision-brief.html |
 | sdlc-tasks | task-breaker | check_tasks, state, verify_artifacts | templates/tasks.md (via task-breaker) |
 | sdlc-implement | implementer (one per task) | check_scope, check_tasks, state, verify_artifacts | templates/tasks.md |
-| sdlc-checks | implementer (fixes only) | run_checks, gates, state, verify_artifacts | none |
+| sdlc-checks | implementer (fixes only) | run_checks (includes check_structure), gates, state, verify_artifacts | frontend-structure.md, backend-structure.md (via implementer) |
 | sdlc-review | code-reviewer, spec-reviewer, implementer (fixes) | make_diff, record_summary, gates, state, verify_artifacts | references/severity-and-verdicts.md (via agents) |
 | sdlc-test | test-writer per tier, implementer (fixes) | capabilities, run_tier, evidence_copy, build_traceability, gates | references/test-conventions.md (via test-writer) |
 | sdlc-audit | security-auditor, a11y-auditor, design-auditor, hipaa-auditor | make_diff, record_summary, gates, state, verify_artifacts | references/*-checklist.md (via auditors) |
@@ -187,6 +187,7 @@ Scripts print JSON, so the conductor can read them. Exit codes are 0 for ok and 
 | run_tier.py | Runs one tier (unit, api, e2e) from `sdlc.config.json`. Waits for the server only when the tier needs one and Playwright doesn't start its own. Writes `tests-summary.json`. | sdlc-test |
 | parse_results.py | Turns Vitest or Jest JSON, Playwright JSON and pytest JUnit XML into one shape. Library, used by run_tier. | run_tier |
 | evidence_copy.py | Copies screenshots from the Playwright report into `docs/KEY/evidence/` with a manifest linking each file to its TC and AC. | sdlc-test |
+| check_structure.py | Mechanical code-structure rules on changed files: no auth logic in layouts, no hardcoded route strings, no console.log, no ../../ imports, no raw SQL, no os.environ outside config, no DB work in routers, no HTTP in services, no ORM in route models, type hints on signatures. Runs inside run_checks as the `structure` check. | run_checks |
 | build_traceability.py | Builds AC to test matrix from test names. An AC is `NO_EVIDENCE` if an e2e test passed but no screenshot is linked. Writes `traceability-summary.json` and the markdown report. | sdlc-test, gates |
 
 **Deciding and recording**
@@ -223,7 +224,7 @@ status signals, UTF-8 output for Windows). Almost every script imports it.
 
 Secrets typed into normal code are not caught by the hook. `secret_scan.py` catches them in the checks stage.
 
-## 8. References (`references/`, 14 files)
+## 8. References (`references/`, 16 files)
 
 Rules that agents and skills point to. Each file is a rulebook; nothing parses them, so they are read by the model.
 
@@ -243,6 +244,8 @@ Rules that agents and skills point to. Each file is a rulebook; nothing parses t
 | hipaa-checklist.md | hipaa-auditor | PHI handling checks |
 | jira-adf.md | sdlc-ship, sdlc-docs | Posting to Jira safely (ADF, links, no bare ticket keys) |
 | naming-conventions.md | sdlc-context (and slug_branch.py) | Slug and branch naming |
+| frontend-structure.md | implementer (before frontend code), code-reviewer (placement judgement), planner, task-breaker | Component placement, the 4 extraction layers, layout stack, middleware-only auth, route constants, Next.js conventions. Copied verbatim from the v1 skills. |
+| backend-structure.md | implementer (before backend code), code-reviewer, planner, task-breaker | Python / FastAPI layout (libs and services), routes module files, service vs repository vs router, typing and import rules. Copied verbatim from the v1 python-template. |
 
 ## 9. Templates (`templates/`, 5 files)
 
