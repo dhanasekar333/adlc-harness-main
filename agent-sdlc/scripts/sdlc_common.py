@@ -147,5 +147,20 @@ def norm_id(prefix: str, number) -> str:
     return f"{prefix.upper()}-{int(number):03d}"
 
 
+# Status signals, same emoji family the v1 commands used (✅ pass, ❌ fail, ⚠️ not run, 🔴/🟡/🟢 severity).
+SIGNAL = {"pass": "✅ PASS", "fail": "❌ FAIL", "skipped": "⚠️ SKIPPED", "na": "➖ N/A", "pending": "⏳ PENDING",
+          "PASS": "✅ PASS", "FAIL": "❌ FAIL", "NOT_RUN": "⚠️ NOT RUN", "NO_EVIDENCE": "🟡 NO EVIDENCE"}
+SEVERITY_ICON = {"P0": "🔴", "P1": "🔴", "P2": "🟡", "P3": "🟢"}
+VERDICT_ICON = {"APPROVED": "✅", "CLEAR": "✅", "NEEDS_FIXES": "❌", "BLOCKED": "❌",
+                "NEEDS REVIEW": "🟡", "UNVERIFIED": "⚠️"}
+
+
+def use_utf8_stdout() -> None:
+    """Windows consoles default to cp1252; the signals need UTF-8."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def emit(obj) -> None:
     sys.stdout.write(json.dumps(obj, indent=2, ensure_ascii=False) + "\n")

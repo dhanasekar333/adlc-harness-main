@@ -17,3 +17,15 @@ Legacy words map: CRITICAL/BLOCKER → P0, HIGH/MAJOR → P1, MEDIUM → P2, LOW
 ## Finding format (every reviewer/auditor emits this JSON line per finding)
 `{"id":"F-001","severity":"P1","file":"src/a.ts","line":42,"claim":"...","evidence":"quoted code or output","fix":"..."}`
 A finding without `evidence` is invalid and must be dropped by the reviewer.
+
+## Status signals (printed by gates.py, pr_body.py, build_traceability.py)
+| Signal | Meaning |
+| --- | --- |
+| ✅ PASS | passed |
+| ❌ FAIL | failed or blocked |
+| ⚠️ NOT RUN / SKIPPED | tooling absent or not executed (never counts as pass in strict mode) |
+| 🟡 NO EVIDENCE | e2e test passed but no screenshot is linked to the AC |
+| ⏳ PENDING | not run yet |
+| ➖ N/A | out of scope for this change |
+Gate rows: 🟢 satisfied, 🔴 blocking. Severity: 🔴 P0/P1, 🟡 P2, 🟢 P3.
+Verdict icons: ✅ APPROVED / CLEAR, ❌ NEEDS_FIXES / BLOCKED, 🟡 NEEDS REVIEW, ⚠️ UNVERIFIED.

@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sdlc_common import docs_path, emit, load_config, now_iso, plugin_root, read_json  # noqa: E402
+from sdlc_common import SIGNAL, docs_path, emit, load_config, now_iso, plugin_root, read_json, use_utf8_stdout  # noqa: E402
 from state import load, save  # noqa: E402
 
 
@@ -114,7 +114,8 @@ def trace_flag(s, lenient) -> dict:
         return F("pass")
     if s["status"] == "GAPS" and lenient and all(g.get("reason") == "unverified_tier_skipped" for g in s.get("gaps", [])):
         return F("skipped", "gaps only because test tooling is absent")
-    return F("fail", f"{s['status']}: {len(s.get('gaps', []))} gap(s)")
+    detail = ", ".join(f"{g['ac']} {g['reason']}" for g in s.get("gaps", []))
+    return F("fail", f"{s['status']}: {detail or str(len(s.get('gaps', []))) + ' gap(s)'}")
 
 
 def compute(state, cfg) -> dict:
@@ -165,10 +166,12 @@ def main(argv=None) -> int:
             state["flags"][name] = {**f, "at": now_iso()}
         save(cfg, ns.key, state)
     if ns.table:
+        use_utf8_stdout()
         for n, f in flags.items():
-            mark = "OK " if satisfied(f, n, state, lenient) else "NO "
-            print(f"{mark} {n:<22} {f['status']:<8} {f['reason']}")
-        print("PR READY" if not unmet else "PR BLOCKED: " + ", ".join(unmet))
+            ok = satisfied(f, n, state, lenient)
+            sig = SIGNAL.get(f["status"], f["status"]).ljust(14)
+            print(f"{'🟢' if ok else '🔴'} {n:<22} {sig} {f['reason']}".rstrip())
+        print("✅ PR READY" if not unmet else "🔴 PR BLOCKED: " + ", ".join(unmet))
     else:
         emit({"flags": flags, "required": required, "unmet": unmet, "pr_ready": not unmet})
     return 1 if (ns.stage == "pr" and unmet) else 0

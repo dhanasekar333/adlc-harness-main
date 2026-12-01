@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sdlc_common import docs_path, emit, load_config, norm_id, read_json, write_json  # noqa: E402
+from sdlc_common import SIGNAL, docs_path, emit, load_config, norm_id, read_json, use_utf8_stdout, write_json  # noqa: E402
 from state import load  # noqa: E402
 
 TC_RE = re.compile(r"(?<![A-Za-z])TC[-_](\d+)", re.I)
@@ -29,8 +29,14 @@ def _num(value) -> str:
     return norm_id("AC", m.group(1)) if m else str(value)
 
 
-def build(context: dict, tests_summary: dict) -> dict:
+def screenshot_acs(manifest) -> set:
+    """ACs that have at least one screenshot in evidence/manifest.json (from evidence_copy.py)."""
+    return {ac for entry in (manifest or []) for ac in entry.get("ac", [])}
+
+
+def build(context: dict, tests_summary: dict, manifest=None) -> dict:
     acs = {_num(a["id"]): a for a in context.get("ACCEPTANCE_CRITERIA", [])}
+    shots = screenshot_acs(manifest)
     tcs = {norm_id("TC", re.search(r"(\d+)", t["id"]).group(1)) for t in context.get("TEST_CASES", [])}
     seen_tcs, orphans, untagged, by_ac = set(), [], 0, {a: [] for a in acs}
     tiers = tests_summary or {}
@@ -56,6 +62,9 @@ def build(context: dict, tests_summary: dict) -> dict:
         elif not ran:
             status = "NOT_RUN"
             reason = "unverified_tier_skipped" if none_ran else "no_test"
+        elif any(t["tier"] == "e2e" and t["status"] == "passed" for t in ts) and ac_id not in shots:
+            # A UI criterion checked in a browser must show the screen it checked.
+            status, reason = "NO_EVIDENCE", "e2e test passed but no screenshot linked to this AC"
         else:
             status, reason = "PASS", ""
         if status != "PASS":
@@ -70,7 +79,7 @@ def build(context: dict, tests_summary: dict) -> dict:
 
 
 def render_md(key, title, res) -> str:
-    icon = {"PASS": "✅ PASS", "FAIL": "❌ FAIL", "NOT_RUN": "⚠️ NOT RUN"}
+    icon = SIGNAL
     lines = [f"# Traceability Report: {key}", "", f"**Story:** {title}", "",
              f"**Overall:** {res['status']} ({res['counts']['pass']}/{res['counts']['acs']} criteria verified)", "",
              "| Requirement | Acceptance Criterion | Tests | Status |", "| --- | --- | --- | --- |"]
@@ -90,10 +99,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--key", required=True)
     ns = ap.parse_args(argv)
+    use_utf8_stdout()
     cfg = load_config()
     state = load(cfg, ns.key)
     d = docs_path(cfg, ns.key)
-    res = build(state.get("context", {}), read_json(d / "tests-summary.json", {}))
+    res = build(state.get("context", {}), read_json(d / "tests-summary.json", {}),
+                read_json(d / "evidence" / "manifest.json", []))
     write_json(d / "traceability-summary.json", res)
     (d / "traceability-report.md").write_text(render_md(ns.key, state.get("context", {}).get("STORY_TITLE", ""), res), encoding="utf-8")
     emit({"status": res["status"], "counts": res["counts"], "gaps": res["gaps"]})

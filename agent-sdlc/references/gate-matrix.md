@@ -14,3 +14,6 @@
 Statuses: `pass`, `fail`, `pending`, `na` (out of scope, always OK), `skipped` (tooling absent).
 `skipped` is OK only in lenient (chat) mode or when waived via `state.py waive` with a reason.
 A blocked tier (e.g. server not reachable) is `fail`, never `skipped`. Zero tests is `fail`.
+
+Signals: see `severity-and-verdicts.md` (✅ pass, ❌ fail, ⚠️ not run, 🟡 no evidence, ➖ n/a).
+TRACEABILITY_PASSED also fails on any AC marked NO_EVIDENCE (passing e2e test without a screenshot).

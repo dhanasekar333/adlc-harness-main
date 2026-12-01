@@ -7,3 +7,9 @@
 - Tiers: unit (mocks for DB/HTTP), api (real HTTP against backend), e2e (real browser, screenshot per AC).
 - Zero tests in an applicable tier is a failure. Not-applicable tiers are recorded by the planner with a reason.
 - E2E: no `--headed`; config from env (`BASE_URL`, `API_BASE_URL`); one screenshot at the assertion point.
+
+## Screenshots (E2E)
+- Every acceptance criterion verified in a browser (an e2e test that passed) must have at least one screenshot linked to its AC id.
+  `build_traceability.py` reports such an AC as 🟡 NO EVIDENCE and TRACEABILITY_PASSED fails. ACs covered only by unit or API tests need no screenshot.
+- Enable screenshots in `playwright.config.ts`: `use: { screenshot: 'on' }`. Name the test with its ids so `evidence_copy.py` can link the image.
+- Headless is the default. Never pass `--headed` in pipeline runs.

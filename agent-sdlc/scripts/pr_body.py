@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gates  # noqa: E402
-from sdlc_common import docs_path, load_config, read_json  # noqa: E402
+from sdlc_common import SIGNAL, docs_path, load_config, read_json  # noqa: E402
 from state import load  # noqa: E402
 
 
@@ -27,10 +27,10 @@ def main(argv=None) -> int:
     tr = read_json(d / "traceability-summary.json", {})
     out = [f"## {ns.key}: {ctx.get('STORY_TITLE', '')}", "", "### Acceptance criteria"]
     for a in tr.get("acs", []):
-        out.append(f"- {'✅' if a['status'] == 'PASS' else '❌'} {a['id']}: {a['text']}")
+        out.append(f"- {SIGNAL.get(a['status'], a['status'])}: {a['id']} {a['text']}")
     out += ["", "### Gates", "| Gate | Status | Note |", "| --- | --- | --- |"]
     for n, f in flags.items():
-        out.append(f"| {n} | {f['status']} | {f['reason']} |")
+        out.append(f"| {n} | {SIGNAL.get(f['status'], f['status'])} | {f['reason']} |")
     if st.get("waivers"):
         out += ["", "### Waivers"] + [f"- {w['flag']}: {w['reason']}" for w in st["waivers"]]
     out += ["", f"Evidence: `docs/{ns.key}/evidence/`  ·  Traceability: `docs/{ns.key}/traceability-report.md`"]

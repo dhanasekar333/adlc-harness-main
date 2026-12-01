@@ -106,3 +106,24 @@ class ReadOnlyAgents(unittest.TestCase):
             self.assertIn("+two", body)
             self.assertIn("+print(1)", body)
             self.assertEqual(sorted(files), ["a.txt", "new.py"])
+
+
+class Signals(unittest.TestCase):
+    def test_e2e_acs_need_a_screenshot(self):
+        import build_traceability as bt
+        ctx = {"ACCEPTANCE_CRITERIA": [{"id": "AC-001", "text": "a"}, {"id": "AC-002", "text": "b"}],
+               "TEST_CASES": []}
+        tests = {"unit": {"status": "ran", "tests": [{"name": "[TC-001][AC-001] u", "status": "passed"}]},
+                 "e2e": {"status": "ran", "tests": [{"name": "[TC-002][AC-002] e", "status": "passed"}]}}
+        no_shot = bt.build(ctx, tests, [])
+        self.assertEqual(no_shot["acs"][1]["status"], "NO_EVIDENCE")
+        self.assertEqual(no_shot["acs"][0]["status"], "PASS")  # unit-only AC needs no screenshot
+        self.assertEqual(no_shot["status"], "GAPS")
+        with_shot = bt.build(ctx, tests, [{"file": "01.png", "ac": ["AC-002"]}])
+        self.assertEqual(with_shot["status"], "ALL_VERIFIED")
+
+    def test_render_uses_signals(self):
+        import build_traceability as bt
+        res = bt.build({"ACCEPTANCE_CRITERIA": [{"id": "AC-001", "text": "a"}]}, {}, [])
+        md = bt.render_md("K", "t", res)
+        self.assertIn("⚠️ NOT RUN", md)
