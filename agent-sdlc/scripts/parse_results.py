@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalise test-runner output (Jest/Vitest JSON, Playwright JSON, JUnit XML).
+"""Normalise test-tool output (Jest/Vitest JSON, Playwright JSON, JUnit XML).
 
 Normalised shape: {"total","passed","failed","skipped","tests":[{"name","status"}]}
 Usage: parse_results.py --format jest-json --file results.json
