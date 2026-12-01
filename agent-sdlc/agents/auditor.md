@@ -41,4 +41,6 @@ Severity scale and verdicts: `${CLAUDE_PLUGIN_ROOT}/references/severity-and-verd
  "findings":[{"id":"F-001","severity":"P0|P1|P2|P3","file":"src/a.ts","line":42,"claim":"","evidence":"","fix":""}],
  "report_markdown":"..."}
 ```
-Any P0 means `BLOCKED`. The orchestrator recomputes counts and the final verdict from `findings`; do not invent them.
+Any P0 means `BLOCKED`. The orchestrator recomputes the counts from `findings`, forces `BLOCKED` when there is a P0, and applies `gates.block_p1` to
+P1 findings. Otherwise it keeps your verdict as returned, so use `NEEDS REVIEW` only when the checklist tells you to escalate (for example a security
+auto-escalation trigger), never to express mild concern. Do not invent counts.

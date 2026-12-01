@@ -6,8 +6,10 @@
 
 ## How the auditor uses this
 - Cite the exact `file:line` for every finding. Put the report in `report_markdown`; it is written to `docs/<KEY>/design-report.md`.
-- Severity mapping from the v1 tiers: 🔴 FAIL = **P1**, 🟡 WARN = **P2**, 🟢 NOTE = **P3**. The overall scorecard verdict maps to the v2 verdict:
-  PASS = `CLEAR`; WARN or FAIL = `NEEDS REVIEW`. This audit does not return `BLOCKED` (it has no P0 findings).
+- Severity mapping from the v1 tiers: 🔴 FAIL = **P1**, 🟡 WARN = **P2**, 🟢 NOTE = **P3**.
+- Verdict: return `CLEAR` unless there is a P0 (this audit normally has none). Do not return `NEEDS REVIEW` for WARN or FAIL: the orchestrator applies
+  `gates.block_p1` to P1 findings, and P2 and P3 findings are listed in the PR and never block it. The PASS / WARN / FAIL scorecard stays in
+  `report_markdown` as information.
 - Compare against the approved mockup (`docs/<KEY>/mockup.html`) and, only if `facts.has_figma`, the Figma frame.
 
 ## Additional v2 checks (from the earlier short checklist)

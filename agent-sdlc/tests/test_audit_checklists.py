@@ -36,7 +36,8 @@ MUST_CONTAIN = {
         "responsive at 375 / 768 / 1280",
         "Flow diagram palette",
     ],
-    "a11y-checklist.md": ["WCAG 2.2 AA", "colour contrast", "aria-describedby"],
+    "a11y-checklist.md": ["WCAG 2.2 AA", "2.4.7 Focus visible", "2.5.8 Target size (minimum)", "1.4.3 Contrast (minimum)",
+                          "4.1.2 Name, role, value", "aria-describedby", "Not ported from v1"],
 }
 
 MUST_NOT_CONTAIN = ["Ask the user", "/security-check", "/hipaa-check", "Step 11 of 12", "PR Gate", "Save report"]
@@ -57,9 +58,37 @@ class Checklists(unittest.TestCase):
 
     def test_checklists_are_substantial(self):
         """The first v2 versions were 6-line summaries. Fail if a checklist shrinks back."""
-        for name, minimum in (("security-checklist.md", 80), ("hipaa-checklist.md", 90), ("design-checklist.md", 120)):
+        for name, minimum in (("security-checklist.md", 80), ("hipaa-checklist.md", 90), ("design-checklist.md", 120),
+                              ("a11y-checklist.md", 50)):
             lines = (REFS / name).read_text(encoding="utf-8").count("\n")
             self.assertGreaterEqual(lines, minimum, name)
+
+
+class VerdictRules(unittest.TestCase):
+    def test_design_hygiene_findings_never_force_needs_review(self):
+        text = (REFS / "design-checklist.md").read_text(encoding="utf-8")
+        self.assertIn("return `CLEAR` unless there is a P0", text)
+        self.assertNotIn("WARN or FAIL = `NEEDS REVIEW`", text)
+
+    def test_a11y_returns_clear_unless_p0(self):
+        text = (REFS / "a11y-checklist.md").read_text(encoding="utf-8")
+        self.assertIn("return `CLEAR` unless there is a P0", text)
+
+    def test_hygiene_findings_do_not_fail_the_audits_gate(self):
+        """End to end through record_summary and gates: P2 findings with a CLEAR verdict keep AUDITS_PASSED green."""
+        import sys
+        sys.path.insert(0, str(REFS.parent / "scripts"))
+        import gates
+        import record_summary
+        findings = [{"id": "F-1", "severity": "P2", "file": "a.tsx", "line": 3, "claim": "hard-coded hex", "evidence": "#f5f5f5", "fix": "token"}]
+        with __import__("tempfile").TemporaryDirectory() as d:
+            record_summary.record("audit", Path(d), {"verdict": "CLEAR", "findings": findings}, "design", block_p1=False)
+            summary = record_summary.read_json(Path(d) / "audits-summary.json")
+            self.assertEqual(gates.audits_flag(summary, {}, False)["status"], "pass")
+            # an auditor that wrongly escalates mild concern DOES block: this is why the checklist forbids it
+            record_summary.record("audit", Path(d), {"verdict": "NEEDS REVIEW", "findings": findings}, "design", block_p1=False)
+            summary = record_summary.read_json(Path(d) / "audits-summary.json")
+            self.assertEqual(gates.audits_flag(summary, {}, False)["status"], "fail")
 
 
 if __name__ == "__main__":
