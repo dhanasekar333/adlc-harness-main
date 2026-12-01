@@ -18,6 +18,9 @@ Pipe the raw arguments on stdin so quotes in free text cannot break the shell: `
 - `sequential`: loop section 2 over tickets in dependency order (`ticket_graph.py`).
 - `parallel`: invoke skill `sdlc-multi-ticket` (phases A/B/C).
 
+**Bootstrap:** the `context` stage is what creates the state file, so it runs before the loop. Invoke skill `sdlc-context` first (in chat mode it shows
+the derived criteria and waits for the user's yes, then runs `state.py init`). Use the KEY it reports, then enter the loop below at `state.py next`.
+
 ## 2. Single-ticket loop
 Repeat until `state.py next --key <KEY>` returns no stage:
 1. Read the next stage (owner, produces, gates, human_gate) — conditional stages are skipped automatically by state.py.
@@ -29,7 +32,8 @@ Repeat until `state.py next --key <KEY>` returns no stage:
 7. A stage that is refused, failed or killed stays `running` or `failed`, so `--resume <KEY>` returns it. Nothing downstream of it can start, because `state.py next` returns the required stage first.
 
 **Human gates** (asked in this main thread only): after you ask and get the answer, record it, then mark the stage done:
-- `clarifying-questions` (plan): `state.py approve --key <KEY> --gate clarifying-questions --note "answers received"`
+- `clarifying-questions` (plan): after the user answers, `state.py approve --key <KEY> --gate clarifying-questions --note "answers received"`.
+  If the planner returned no questions there is no human answer to wait for: record it yourself with `--note "no questions asked"` and do not ask the user to confirm anything.
 - `plan-approval` (decision): `state.py approve --key <KEY> --gate plan-approval --note "APPROVED"` only after the user typed APPROVED.
 - `APPLY` (migrate): only after the user approves the migration.
 - `pr-gate` (pr_gate): only after `gates.py --table` shows PR READY and the user confirms the push and PR.

@@ -35,6 +35,10 @@ def check(paths, root, min_bytes=1) -> dict:
 def content_errors(stage: str, d: Path) -> list:
     """Stage-specific content rules: the flow diagram is mandatory for plan, and must reach the brief as SVG."""
     errs = []
+    if stage == "context" and (d / "state.json").is_file():
+        import json
+        from state import context_errors
+        errs += context_errors(json.loads((d / "state.json").read_text(encoding="utf-8")))
     if stage == "plan" and (d / "plan-diagram.md").is_file():
         errs += diagram.check((d / "plan-diagram.md").read_text(encoding="utf-8"),
                               (d / "plan.md").read_text(encoding="utf-8") if (d / "plan.md").is_file() else "")["errors"]

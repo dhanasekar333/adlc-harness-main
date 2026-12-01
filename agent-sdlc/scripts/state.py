@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -88,10 +89,28 @@ def _outside_docs(cfg) -> dict:
     return out
 
 
+def context_errors(data) -> list:
+    """The context stage must leave a usable context: a title and at least one numbered acceptance criterion."""
+    ctx = data.get("context") or {}
+    acs = ctx.get("ACCEPTANCE_CRITERIA") or []
+    problems = []
+    if not str(ctx.get("STORY_TITLE", "")).strip():
+        problems.append("STORY_TITLE is empty")
+    if not acs or not all(isinstance(a, dict) and re.fullmatch(r"AC-\d+", str(a.get("id", ""))) and str(a.get("text", "")).strip()
+                          for a in acs):
+        problems.append("ACCEPTANCE_CRITERIA is empty or has entries without an id like AC-001 and text")
+    if not problems:
+        return []
+    return ["context is incomplete (" + "; ".join(problems) + "). Write docs/<KEY>/context.json after the user confirms, then "
+            "`state.py init ... --context @docs/<KEY>/context.json` (or `state.py set --path context --value @file`)."]
+
+
 def done_errors(data, sdef, cfg, prev) -> list:
     """Reasons a stage may not be marked done yet. Empty list means allowed."""
     pipe = pipeline()
     errors = []
+    if sdef.get("id") == "context":
+        errors += context_errors(data)
     missing = unmet_requires(data, sdef, pipe)
     if missing:
         errors.append("requires not done yet: " + ", ".join(missing))
