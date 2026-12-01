@@ -1,3 +1,5 @@
+> **HISTORICAL (v1).** This describes the old v1 pipeline, which was removed. The current design is in `agent-sdlc/ARCHITECTURE.md`. The files it names are in git tag `v2-before-v1-removal`.
+
 # Chat-First SDLC — Design Spec
 
 **Date:** 2026-08-03

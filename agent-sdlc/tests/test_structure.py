@@ -118,23 +118,6 @@ class ReferencesAndWiring(unittest.TestCase):
         for anchor in ("libs/", "services/", "service.py", "router.py", "Coding rules", "get_settings"):
             self.assertIn(anchor, be, anchor)
 
-    def test_reference_text_is_still_the_v1_text(self):
-        """Every non-heading line of each v1 source must appear in the reference (verbatim copy)."""
-        import re
-        skills = ROOT / "skills"
-        fe = (ROOT / "references" / "frontend-structure.md").read_text(encoding="utf-8")
-        be = (ROOT / "references" / "backend-structure.md").read_text(encoding="utf-8")
-        for src, ref in ((skills / "component-architecture" / "SKILL.md", fe),
-                         (skills / "layout-architecture" / "SKILL.md", fe),
-                         (skills / "nextjs-template" / "reference" / "SKILL.md", fe),
-                         (skills / "python-template" / "reference" / "SKILL.md", be)):
-            text = re.sub(r"\A---\n.*?\n---\n", "", src.read_text(encoding="utf-8"), count=1, flags=re.S)
-            for old_name, new_name in NAMING_DECISIONS:  # the v2 naming decisions are the only allowed differences
-                text = text.replace(old_name, new_name)
-            lines = [l.strip() for l in text.splitlines() if l.strip() and not l.startswith("# ")
-                     and not any(ch in l for ch in "├└│")]  # tree drawings are compared by name below
-            missing = [l for l in lines if l not in ref]
-            self.assertEqual(missing, [], f"{src.name} lines not copied")
 
     def test_naming_decisions_are_applied(self):
         fe = (ROOT / "references" / "frontend-structure.md").read_text(encoding="utf-8")
@@ -148,22 +131,33 @@ class ReferencesAndWiring(unittest.TestCase):
         self.assertIn("## UI Implementation Rules (MANDATORY)", claude)
         self.assertIn("HTML is ground truth", claude)
 
-    def test_backend_tree_names_match_v1(self):
-        import re as _re
-        src = (ROOT / "skills" / "python-template" / "reference" / "SKILL.md").read_text(encoding="utf-8")
-        ref = (ROOT / "references" / "backend-structure.md").read_text(encoding="utf-8")
 
-        def names(text):
-            out = set()
-            for line in text.splitlines():
-                if any(ch in line for ch in "├└│") or line.startswith(("backend/", "    ")):
-                    tok = _re.sub(r"^[\s├└│─]*", "", line).split("←")[0].split("#")[0].strip()
-                    if tok:
-                        out.add(tok.split()[0])
-            return out
-        tree_v1 = src[src.index("backend/\n"):src.index("\n```", src.index("backend/\n"))]
-        tree_v2 = ref[ref.index("backend/\n"):ref.index("\n```", ref.index("backend/\n"))]
-        self.assertEqual(names(tree_v1), names(tree_v2))
+    def test_references_are_not_thinned_out(self):
+        """The v1 skills these were copied from are gone, so guard the size of the only copy."""
+        fe = (ROOT / "references" / "frontend-structure.md").read_text(encoding="utf-8")
+        be = (ROOT / "references" / "backend-structure.md").read_text(encoding="utf-8")
+        self.assertGreaterEqual(fe.count("\n"), 850)
+        self.assertGreaterEqual(be.count("\n"), 140)
+        for text in (fe, be):
+            self.assertIn("v2-before-v1-removal", text)
+            self.assertNotIn("The v1 skill file stays in place", text)
+
+    def test_backend_tree_is_well_formed(self):
+        """Regression for the broken v1 tree: a last child (closing branch) must not be followed by a sibling at the same depth."""
+        be = (ROOT / "references" / "backend-structure.md").read_text(encoding="utf-8")
+        start = be.index("backend/\n")
+        tree = be[start:be.index("\n```", start)].splitlines()[1:]
+        closed = set()
+        for line in tree:
+            marks = [i for i, ch in enumerate(line) if ch in "\u251c\u2514"]  # branch characters
+            if not marks:
+                continue
+            depth = marks[0]
+            for d in [d for d in closed if d > depth]:
+                closed.discard(d)
+            self.assertNotIn(depth, closed, f"sibling after a closing branch: {line.strip()}")
+            if line[depth] == "\u2514":
+                closed.add(depth)
 
     def test_agents_and_claude_md_point_to_the_rules(self):
         for agent in ("implementer", "reviewer", "planner"):

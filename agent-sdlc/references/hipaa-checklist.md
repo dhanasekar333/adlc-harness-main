@@ -1,6 +1,6 @@
 # HIPAA audit checklist (auditor, AUDIT: hipaa; only when facts.has_phi)
 
-> Ported from the v1 `hipaa-check` skill: the PHI list, checklist, verdicts and rules are verbatim, with two documented edits (the active scan reads the
+> Ported from the former v1 HIPAA audit skill (git tag `v2-before-v1-removal` has the original): the PHI list, checklist, verdicts and rules are verbatim, with two documented edits (the active scan reads the
 > `DIFF` input instead of asking the user to paste a diff; the "ask the user" line was dropped). The v1 output format was dropped. The auditor returns JSON.
 
 ## How the auditor uses this

@@ -72,3 +72,15 @@ Not verified: `--continue-on-fail` behaviour (orchestrator prose, needs a live s
 | `verify_artifacts --stage decision` | fails when the brief has no SVG in section id=plan; passes once embedded |
 | `validate_brief.py` | fails when the plan section has no SVG |
 Not verified: how the SVG looks inside Confluence or in a dark theme.
+
+## v1 cleanup and agent consolidation
+- Agents 12 -> 6: `reviewer` (AXIS quality | spec) replaces the two reviewers, `auditor` (AUDIT security | a11y | design | hipaa) replaces the four auditors,
+  `task-breaker` and `docs-drafter` became steps in `sdlc-tasks` and `sdlc-docs`. Remaining: planner, implementer, test-writer, mockup-builder, reviewer, auditor.
+- Found while doing it: the v2 audit checklists were 6-line summaries while the v1 audit skills had 186-253 lines of checks. The v1 checklists were ported
+  into the references before the v1 skills were deleted (tests pin the key rules).
+- Found while doing it: `pr-review` launched read-only reviewers but never built the diff file they read. It now runs `make_diff.py` first.
+- New hook `guard_state.py`: direct writes to `state.json`, `*-summary.json`, `.raw/` and `evidence/manifest.json` are blocked.
+- Removed: both v1 commands and 25 v1 skills (including the 8 that referenced third-party plugins). Tag `v2-before-v1-removal` has them.
+- Kept: commit, pr-review, handoff, gcp-deploy, vercel-deploy, pytest-unit-tests, nextjs-template, python-template (scaffolding), figma-ui-check,
+  supabase-migrations, confluence.
+- Not verified: the carried-over skills in a live run; the shapes of the summary files `confluence` reads.

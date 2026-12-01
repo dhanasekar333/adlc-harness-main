@@ -19,9 +19,8 @@ Manages a project's Supabase database schema. Two responsibilities, two tools:
   NEVER applied through the MCP** — the MCP is read/verify only, per project
   convention, so the migration history stays in version control.
 
-> The general-purpose `supabase` plugin skill covers broad Supabase usage and
-> Postgres best practices — defer to it for RLS policy design and SQL style.
-> THIS skill is the focused migration workflow.
+> THIS skill is the focused migration workflow. For RLS policy design and SQL style, follow the project's own conventions and
+> the security checklist (`references/security-checklist.md`, which requires RLS on every new table).
 
 ---
 

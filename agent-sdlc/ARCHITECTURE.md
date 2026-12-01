@@ -146,8 +146,12 @@ Each skill ends with the same footer: `verify_artifacts.py --stage <id>`, then `
 | sdlc-docs | Jira mode only. Drafts the documentation itself (no agent), then the v1 `confluence` skill publishes it. Records the URL. |
 | sdlc-multi-ticket | For several tickets: ticket_graph gives the waves and base branches; worktree_setup gives each ticket its own ports and test DB. The main thread runs each wave. |
 
-Two v1 skills are reused unchanged: `figma-ui-check` (stage figma), `supabase-migrations` (stage migrate). `confluence`
-(used by sdlc-docs) is also v1. They still refer to v1 paths in places.
+Carried over from v1 and used by stages: `figma-ui-check` (stage figma), `supabase-migrations` (stage migrate) and `confluence` (used by sdlc-docs).
+Mentions of the removed v1 commands in them were replaced with `/sdlc` equivalents and the v1 artifact file names were renamed to the v2 names,
+but the shapes of the summary files `confluence` reads were not checked: that needs a live run.
+
+Utility skills kept from v1, outside the pipeline: `commit`, `pr-review`, `handoff`, `gcp-deploy`, `vercel-deploy`, `pytest-unit-tests`,
+and the scaffolding skills `nextjs-template` and `python-template` (their rules live in `references/frontend-structure.md` and `backend-structure.md`).
 
 ## 6. Scripts (`scripts/`, 27 files)
 
@@ -257,7 +261,6 @@ Rules that agents and skills point to. Each file is a rulebook; nothing parses t
 | File | What it is |
 |---|---|
 | commands/sdlc.md | The only entry point. Its argument hint lists the forms: a ticket, several tickets, `--all --parallel`, free text, `--dry-run`, `--resume`, `--continue-on-fail`. |
-| commands/jira-story-executor.md, commands/story-executor.md | v1 commands, deprecated. Kept runnable. |
 | sdlc.config.json | Project settings, deep-merged over the defaults. Directories, ports, Jira project key, `gates` (block_on_p1, strict_modes), worktree settings, test `tiers` and `checks` commands. |
 | pipeline/pipeline.json | The stage list (section 2). |
 | CLAUDE.md (repo root) | Short project rules. Names `/sdlc` as the entry point and lists only the rules the hooks enforce. |
@@ -309,7 +312,7 @@ Fixed (enforced by code, with tests in `tests/test_enforcement.py`):
 
 Open:
 
-5. **v1 skills reused unchanged** (`figma-ui-check`, `supabase-migrations`, `confluence`). They still contain v1 paths and assumptions. Needs a real run to find out what breaks. Left as is on purpose; it will be checked in a live session.
+5. **Carried-over skills not yet verified** (`figma-ui-check`, `supabase-migrations`, `confluence`). Their v1 command mentions are gone, but they were written for the old flow (for example `confluence` reads summary files in v1 shapes and expects Plan.md-style artifacts). Needs a real run to find out what breaks.
 6. **Diagram quality** is checked for structure and grounding, not for whether the logic is right.
 7. **Writes are detected, not prevented, for docs-only agents.** The hook cannot tell which agent is writing, so a stage refuses to close instead.
 

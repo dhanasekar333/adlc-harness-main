@@ -1,6 +1,6 @@
 # Design audit checklist (auditor, AUDIT: design; UI tickets)
 
-> Ported from the v1 `desgin-audit` skill: inputs, the token-detection phase, the hygiene checks, the report layout and the rules are verbatim, with two
+> Ported from the former v1 design audit skill (git tag `v2-before-v1-removal` has the original): inputs, the token-detection phase, the hygiene checks, the report layout and the rules are verbatim, with two
 > documented edits (references to other v1 audits point at the v2 ones). The v1 "companion skills" section was dropped: structural findings
 > (misplaced components, auth logic in layouts, hardcoded routes) are judged against `frontend-structure.md` by the reviewer (`AXIS: quality`).
 

@@ -7,7 +7,7 @@ description: Publish a structured story-execution summary to Confluence and comm
 
 Publish a structured story execution summary to Confluence and comment the page URL
 back on the originating Jira ticket. Designed to be called at the end of any SDLC
-workflow (jira-story-executor, etc.) or standalone.
+workflow (`/sdlc`, stage docs) or standalone.
 
 ## ⛔ Mode — Jira-linked vs. standalone (chat) mode
 
@@ -16,7 +16,7 @@ This skill runs in two modes; detect which from the caller:
 - **Jira mode (default).** A Jira ticket exists (`TICKET_KEY` is a real Jira key,
   `CLOUD_ID` set, `MODE` unset or ≠ `local`). Publish the page **and** post the clickable
   Jira comment linking the page + PR. All rules below apply in full.
-- **Standalone / local mode (`MODE=local`, no Jira ticket).** Invoked by `story-executor`
+- **Standalone / local mode (`MODE=local`, no Jira ticket).** Invoked by `/sdlc` in chat mode
   or directly when there is no ticket, and only when the user has explicitly asked for a
   Confluence page. Publish the standalone page with the same real, embedded content, but:
   **skip the Jira comment and the Jira backlink entirely** — there is no ticket to comment
@@ -38,14 +38,14 @@ Everything from here down describes Jira mode; apply the local-mode carve-outs a
 
 ## ⛔ COMPULSORY — Embed real content, NEVER local file paths (blocking, cannot be skipped)
 
-**The page MUST contain the actual rendered content of every artifact — never a pointer to a file on disk.** A Confluence reader has no access to the repo; a path like `docs/ICSCP-67/Plan.md` is dead, useless text.
+**The page MUST contain the actual rendered content of every artifact — never a pointer to a file on disk.** A Confluence reader has no access to the repo; a path like `docs/ICSCP-67/plan.md` is dead, useless text.
 
 **FORBIDDEN — these will FAIL CHECK 5 and block publish:**
 
 ```
-❌ Plan: docs/ICSCP-67/Plan.md
+❌ Plan: docs/ICSCP-67/plan.md
 ❌ Tasks: docs/ICSCP-67/tasks.md
-❌ Test audit JSON: docs/ICSCP-67/parallel-test-summary.json
+❌ Test audit JSON: docs/ICSCP-67/tests-summary.json
 ❌ See docs/ICSCP-67/traceability-report.md for details
 ❌ Security report: docs/ICSCP-67/security-report.md
 ```
@@ -54,12 +54,12 @@ Everything from here down describes Jira mode; apply the local-mode carve-outs a
 
 | Instead of writing this path… | …READ the file and embed |
 |-------------------------------|--------------------------|
-| `docs/$KEY/Plan.md` | The full plan text, as headings + paragraphs + the **Implementation Plan** section |
+| `docs/$KEY/plan.md` | The full plan text, as headings + paragraphs + the **Implementation Plan** section |
 | `docs/$KEY/tasks.md` | The task breakdown, rendered as a list or table |
-| `docs/$KEY/parallel-test-summary.json` | The parsed counts, rendered as the **Test Results** table |
+| `docs/$KEY/tests-summary.json` | The parsed counts, rendered as the **Test Results** table |
 | `docs/$KEY/traceability-report.md` | The matrix, rendered as the **Traceability Matrix** table |
 | `docs/$KEY/security-report.md` | The findings, rendered as the **Security Notes** bullet list |
-| `docs/$KEY/parallel-audits-summary.json` | The audit verdicts, rendered into Security Notes / Execution Summary |
+| `docs/$KEY/audits-summary.json` | The audit verdicts, rendered into Security Notes / Execution Summary |
 | `docs/$KEY/evidence/*.png` | The image itself, embedded via `mediaSingle` (SECTION 6B) |
 
 **Rule:** Before building each section of the page body, `cat`/read the corresponding artifact file and transcribe its substance into the ADF body. The ONLY acceptable URLs on the page are the clickable Jira ticket link, the GitHub PR link, and the Confluence/Mermaid macro assets. No `docs/...`, no `frontend/...`, no `backend/...` path appears as a content reference (file paths inside the **Files Changed** table and in `file:line` evidence cells are allowed — those describe what changed, they are not "go read this file" pointers).
@@ -104,7 +104,7 @@ Arguments: `$ARGUMENTS`
 
 ## CALLER CONTRACT — Variables Expected from the Calling Workflow
 
-When invoked from another command file (e.g. `jira-story-executor.md`),
+When invoked from another command file (e.g. `/sdlc`),
 the following variables must already be set in the session. If this skill is invoked
 standalone, it will attempt to reconstruct them from Jira or GitHub.
 
@@ -128,8 +128,8 @@ standalone, it will attempt to reconstruct them from Jira or GitHub.
 | `BRANCH` | Git | Feature branch name |
 | `TRACEABILITY_TABLE` | Session | Markdown table from traceability-check |
 | `THOUGHT_PROCESS` | Session | Claude's reasoning log (see Section 2) |
-| `SECURITY_FINDINGS` | Session | Output from `/security-check` — blocking findings fixed + recommendations |
-| `USER_DECISIONS` | Session | Structured Q&A from brainstorm clarifying questions (see Section 3B) |
+| `SECURITY_FINDINGS` | Session | Output from the security audit (`docs/$KEY/security-report.md`) — blocking findings fixed + recommendations |
+| `USER_DECISIONS` | Session | Structured Q&A from the planner's clarifying questions (see Section 3B) |
 | `DEVELOPMENT_JOURNAL` | Session | Chronological log of every significant event, blocker, user correction, and decision during implementation (see Section 3C) |
 | `PLAYWRIGHT_SCREENSHOTS` | `docs/$TICKET_KEY/evidence/` | Array of screenshot filenames from Playwright E2E runs — **required** |
 
@@ -198,7 +198,7 @@ if [ -z "$SECURITY_FINDINGS" ] && [ -f "docs/$TICKET_KEY/security-report.md" ]; 
   SECURITY_FINDINGS=$(cat "docs/$TICKET_KEY/security-report.md")
 fi
 if [ -z "$SECURITY_FINDINGS" ]; then
-  echo "❌ BLOCKED: Security report missing. Run /security-check $TICKET_KEY first, then re-run /confluence."
+  echo "❌ BLOCKED: Security report missing. Run the security audit (sdlc stage audits) first, then re-run the docs stage."
   exit 1
 fi
 
@@ -215,16 +215,16 @@ fi
 EVIDENCE_DIR="docs/$TICKET_KEY/evidence"
 PNG_COUNT=$(ls "$EVIDENCE_DIR"/*.png 2>/dev/null | wc -l)
 if [ -z "$PLAYWRIGHT_SCREENSHOTS" ] && [ "$PNG_COUNT" -eq 0 ]; then
-  echo "❌ BLOCKED: No Playwright evidence screenshots in $EVIDENCE_DIR/. Run /playwright-tests $TICKET_KEY first, then re-run /confluence."
+  echo "❌ BLOCKED: No Playwright evidence screenshots in $EVIDENCE_DIR/. Run the e2e tier (sdlc stage tests) first, then re-run the docs stage."
   exit 1
 fi
 ```
 
 | Artifact | Block message |
 |----------|---------------|
-| Security report | ❌ Run `/security-check $TICKET_KEY` — report required before Confluence publish |
+| Security report | ❌ Run the security audit (sdlc stage audits) — report required before Confluence publish |
 | Traceability report | ❌ Run `/traceability $TICKET_KEY` — report required before Confluence publish |
-| Playwright screenshots | ❌ No PNGs in `docs/$TICKET_KEY/evidence/` — run `/playwright-tests $TICKET_KEY` first |
+| Playwright screenshots | ❌ No PNGs in `docs/$TICKET_KEY/evidence/` — run the e2e tier (sdlc stage tests) first |
 
 **Never silently skip or write "N/A" for these three sections.** If any block fires: stop, show the message, and wait for the user to fix the gap.
 
@@ -250,10 +250,10 @@ If the directory is empty or missing, set `PLAYWRIGHT_SCREENSHOTS=""` and omit t
 
 ### Load diagrams and Q&A from plan file
 
-Before reconstructing context, read `docs/$TICKET_KEY/Plan.md` if it exists:
+Before reconstructing context, read `docs/$TICKET_KEY/plan.md` if it exists:
 
 ```bash
-PLAN_FILE="docs/$TICKET_KEY/Plan.md"
+PLAN_FILE="docs/$TICKET_KEY/plan.md"
 if [ -f "$PLAN_FILE" ]; then
   # Extract diagrams section (everything under "## Architecture Diagrams")
   DIAGRAMS=$(awk '/^## Architecture Diagrams/,/^## [^A]/' "$PLAN_FILE" | grep -v '^## ')
@@ -319,7 +319,7 @@ calling this skill. At minimum include the Analysis and Key Decisions sections.
 
 ## SECTION 3B — User Decisions Log
 
-`USER_DECISIONS` captures the explicit answers the user gave during brainstorm
+`USER_DECISIONS` captures the explicit answers the user gave to the planner's clarifying questions
 clarifying questions. These are ground-truth constraints that shaped the implementation.
 
 **Format expected for `USER_DECISIONS`:**
@@ -475,13 +475,13 @@ the matching section. **Do not write the path — write what is inside it.** (Se
 
 ```bash
 # Read the real artifacts — their CONTENT goes into the page, their PATHS never do.
-PLAN_MD=$(cat "docs/$TICKET_KEY/Plan.md" 2>/dev/null)
+PLAN_MD=$(cat "docs/$TICKET_KEY/plan.md" 2>/dev/null)
 TASKS_MD=$(cat "docs/$TICKET_KEY/tasks.md" 2>/dev/null)
 TRACEABILITY_TABLE=${TRACEABILITY_TABLE:-$(cat "docs/$TICKET_KEY/traceability-report.md" 2>/dev/null)}
 SECURITY_FINDINGS=${SECURITY_FINDINGS:-$(cat "docs/$TICKET_KEY/security-report.md" 2>/dev/null)}
-TEST_SUMMARY_JSON=$(cat "docs/$TICKET_KEY/parallel-test-summary.json" 2>/dev/null)
-CHECKS_SUMMARY_JSON=$(cat "docs/$TICKET_KEY/parallel-checks-summary.json" 2>/dev/null)
-AUDITS_SUMMARY_JSON=$(cat "docs/$TICKET_KEY/parallel-audits-summary.json" 2>/dev/null)
+TEST_SUMMARY_JSON=$(cat "docs/$TICKET_KEY/tests-summary.json" 2>/dev/null)
+CHECKS_SUMMARY_JSON=$(cat "docs/$TICKET_KEY/checks-summary.json" 2>/dev/null)
+AUDITS_SUMMARY_JSON=$(cat "docs/$TICKET_KEY/audits-summary.json" 2>/dev/null)
 ```
 
 - `$IMPLEMENTATION_PLAN` ← derive from `PLAN_MD` (the plan prose + phases), not the path.
@@ -513,7 +513,7 @@ Replace all `$VARIABLE` placeholders with actual values before publishing.
 
 ## 🙋 User Decisions
 
-[Note if brainstorm skill was not invoked — "These decisions were captured inline and reconstructed."]
+[Note if the planner questions were skipped — "These decisions were captured inline and reconstructed."]
 
 | # | Question | Decision |
 |---|----------|----------|
@@ -627,7 +627,7 @@ Browser screenshots demonstrating the feature. For each PNG in `$PLAYWRIGHT_SCRE
 > Screenshots go LAST — after Execution Summary, per the page order above.
 
 *This page was auto-generated by the SDLC Story Executor. For corrections,
-re-run `/jira-story-executor $TICKET_KEY` or update manually.*
+re-run `/sdlc --resume $TICKET_KEY` or update manually.*
 ```
 
 ### Building `$FILES_CHANGED_TABLE`
@@ -1278,7 +1278,7 @@ body = page.get("body", {}).get("atlas_doc_format", {}).get("value", "{}")
 adf = json.loads(body) if isinstance(body, str) else body
 
 # A "leaked path" = a reference to a project artifact file presented as a pointer,
-# e.g. "Plan: docs/ICSCP-67/Plan.md" or "docs/ICSCP-67/parallel-test-summary.json".
+# e.g. "Plan: docs/ICSCP-67/plan.md" or "docs/ICSCP-67/tests-summary.json".
 LEAK = re.compile(
     r'(docs/[A-Z]+-\d+/[^\s)]+)'                       # docs/ICSCP-67/anything
     r'|((?:^|\s)(?:supabase)/[^\s)]+\.(?:sql))'        # bare supabase/*.sql pointers
@@ -1493,7 +1493,7 @@ for r in d['results']:
 
 ### CHECK 5 fails — page shows `docs/$KEY/...` paths instead of content
 
-→ A section was filled with a file-path pointer (e.g. `Plan: docs/ICSCP-67/Plan.md`)
+→ A section was filled with a file-path pointer (e.g. `Plan: docs/ICSCP-67/plan.md`)
   instead of the artifact's content. Fix per SECTION 6.0: `cat` each referenced file,
   transcribe its substance into the matching ADF section (Plan prose, tasks list, test
   table, traceability matrix, security bullets), remove every `docs/.../*.md|*.json`
@@ -1514,4 +1514,4 @@ Confluence doc published and Jira comment added. Suggest to the user:
 > **Step 12 of 12 — Done ✅**
 > Story `$TICKET_KEY` is complete. All evidence is in `docs/$TICKET_KEY/` and published to Confluence.
 > 
-> Next story: run `/jira-context <NEXT_TICKET_KEY>` to start the cycle again.
+> Next story: run `/sdlc <NEXT_TICKET_KEY>` to start the cycle again.

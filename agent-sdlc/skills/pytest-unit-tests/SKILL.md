@@ -1,7 +1,6 @@
 ---
 name: pytest-tests
 description: >
-  [v1 legacy, only for /jira-story-executor and /story-executor; the v2 pipeline uses /sdlc]
   Generates pytest test cases for this FastAPI + SQLAlchemy project.
   Covers all four test types — unit, integration, component, and e2e — each in
   its own directory under backend/tests/.

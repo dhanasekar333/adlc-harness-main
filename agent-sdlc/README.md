@@ -53,7 +53,7 @@ Reviewers and auditors have no Bash/Write/Edit tools; they read `docs/<KEY>/.raw
 - **Test it:** `python -m unittest discover -s tests`. A test checks every `script.py --flag` in the docs against the real argparse.
 
 ## Legacy
-`/jira-story-executor`, `/story-executor` and the v1 `parallel-*` skills still work but are deprecated. Replacement notes: `docs/V2_THIRD_PARTY_REPLACEMENTS.md`; test history: `docs/V2_TEST_LOG.md`.
+The v1 commands and the v1-only skills were removed. git tag `v2-before-v1-removal` has the last state that contained them; the old design docs are in `docs/archive/`. Replacement notes: `docs/V2_THIRD_PARTY_REPLACEMENTS.md`; test history: `docs/V2_TEST_LOG.md`.
 
 ## Flow diagram (mandatory)
 The plan stage writes `docs/<KEY>/plan-diagram.md` (a Mermaid flowchart, source of truth). `python scripts/diagram.py --key K check` validates

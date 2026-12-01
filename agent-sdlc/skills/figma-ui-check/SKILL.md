@@ -1,6 +1,6 @@
 ---
 name: figma-ui-check
-description: Use when asked to verify, compare, or QA a running app's UI against its Figma design — checking padding, spacing, line-height, text/background color, font-family, font-size, font-weight, and overall visual fidelity. Triggers on requests like "check this against Figma", "does the UI match the design", "figma design comparison", "verify the design", "UI design QA", or when invoked by jira-story-executor with a story_id whose issue links a Figma design.
+description: Use when asked to verify, compare, or QA a running app's UI against its Figma design — checking padding, spacing, line-height, text/background color, font-family, font-size, font-weight, and overall visual fidelity. Triggers on requests like "check this against Figma", "does the UI match the design", "figma design comparison", "verify the design", "UI design QA", or when /sdlc runs stage `figma` for a ticket whose issue links a Figma design.
 ---
 
 # Figma UI Check (Design-vs-Live Comparison)
@@ -27,7 +27,7 @@ Do not eyeball numbers or compute ΔE yourself — feed values to the scripts.**
 | Mode | Invocation | Figma source | Route(s) |
 |------|-----------|--------------|----------|
 | **Standalone** | `/figma-ui-check <figma-url> <route>` | Figma file/node URL from the arg | route from the arg |
-| **Story-driven** | via `jira-story-executor <story_id>`, or a full issue body in context | resolve the Figma link from the issue body | resolve the route from story context |
+| **Story-driven** | via `/sdlc <KEY>` (stage `figma`), or a full issue body in context | resolve the Figma link from the issue body | resolve the route from story context |
 
 In story-driven mode, if no Figma URL can be resolved from the issue body, stop and ask the user for the Figma link rather than guessing.
 

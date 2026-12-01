@@ -7,7 +7,7 @@ Project-specific values (directories, ports, test tiers, Jira key) live in `sdlc
 ## Entry point
 `/sdlc` is the entry point. It only orchestrates: skills do the work, agents do isolated tasks, scripts decide facts.
 Examples: `/sdlc ICSCP-8`, `/sdlc ICSCP-11 ICSCP-12`, `/sdlc --all --parallel`, `/sdlc add a FAQ page`, `/sdlc --resume ICSCP-8`.
-The old `/jira-story-executor` and `/story-executor` are deprecated.
+The old v1 commands were removed (git tag `v2-before-v1-removal` has them).
 
 ## Rules live in `agent-sdlc/references/`
 Do not restate them here. Start with:

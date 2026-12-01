@@ -3,7 +3,7 @@
 > **v2 naming decisions** (applied on top of the verbatim v1 text):
 > - Route group for authenticated pages is `(authenticated)/`, not `(private)/`.
 > - Next.js auth middleware file is `proxy.ts` (Next.js 16). `middleware.ts` is only for SvelteKit/Nuxt in the table below.
-> Copied verbatim from `skills/component-architecture/SKILL.md` (v1 skill). The v1 skill file stays in place; edit the rules here.
+> Source: the former v1 component-placement skill, removed in the v1 cleanup (git tag `v2-before-v1-removal` has the original). This file is now the only copy; edit the rules here.
 
 ## Component Architecture (Generic)
 
@@ -190,7 +190,7 @@ Contracts (both fire on every UI write)
 
 # Frontend structure: layouts, routes and auth
 
-> Copied verbatim from `skills/layout-architecture/SKILL.md` (v1 skill). The v1 skill file stays in place; edit the rules here.
+> Source: the former v1 layout and routing skill, removed in the v1 cleanup (git tag `v2-before-v1-removal` has the original). This file is now the only copy; edit the rules here.
 
 ## Layout Architecture (Generic)
 
@@ -453,7 +453,7 @@ Multi-role
 
 # Frontend structure: Next.js conventions
 
-> Copied verbatim from `skills/nextjs-template/reference/SKILL.md` (v1 skill). The v1 skill file stays in place; edit the rules here.
+> Source: the former v1 Next.js conventions reference, removed in the v1 cleanup (git tag `v2-before-v1-removal` has the original). This file is now the only copy; edit the rules here.
 
 ## Bitcot Frontend Best Practices & Standards
 

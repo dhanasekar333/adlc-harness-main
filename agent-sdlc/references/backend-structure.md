@@ -1,7 +1,7 @@
 # Backend structure: Python / FastAPI conventions
 
 > **v2 layout fix:** the directory tree was redrawn. Its branch characters and indentation were broken in v1 (the `db_management` service and `template.yaml` were attached to the wrong parents). File names are unchanged; commands in this file already used `services/db_management/alembic.ini`, which matches the corrected tree.
-> Copied verbatim from `skills/python-template/reference/SKILL.md` (v1 skill). The v1 skill file stays in place; edit the rules here.
+> Source: the former v1 Python/FastAPI conventions reference, removed in the v1 cleanup (git tag `v2-before-v1-removal` has the original). This file is now the only copy; edit the rules here.
 
 ## Python / FastAPI Backend Conventions
 

@@ -1,3 +1,5 @@
+> **HISTORICAL (v1).** This describes the old v1 pipeline, which was removed. The current design is in `agent-sdlc/ARCHITECTURE.md`. The files it names are in git tag `v2-before-v1-removal`.
+
 # SDLC Skill Execution Order
 
 How `agent-sdlc` runs the full software development lifecycle. The executor command is an **orchestrator** — it does no work itself. It delegates each phase to the one skill that owns it, in a fixed order, and only advances after that skill's declared output is verified on disk.
@@ -134,7 +136,7 @@ Wall-clock per batch = slowest ticket. Concurrency cap = `min(8, cpu_cores - 2)`
 
 ## Golden rules
 
-0. **Only `agent-sdlc` skills.** No `superpowers:*`, `vercel:*`, or other plugins without explicit user approval.
+0. **Only `agent-sdlc` skills.** No third-party plugins without explicit user approval.
 1. **Skills drive every phase.** Never plan inline or hand-roll tasks.
 2. **Branch at brainstorm time.** Cut `feature/$KEY-<slug>` on plan approval, before any code.
 3. **Code review is its own gate** — after static checks, before tests. Never skipped, never substituted.

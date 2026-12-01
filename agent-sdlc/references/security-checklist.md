@@ -1,6 +1,6 @@
 # Security audit checklist (auditor, AUDIT: security)
 
-> Ported from the v1 `security-check` skill: the checklist, verdicts, auto-escalation triggers and rules are verbatim. The interactive parts
+> Ported from the former v1 security audit skill (git tag `v2-before-v1-removal` has the original): the checklist, verdicts, auto-escalation triggers and rules are verbatim. The interactive parts
 > (asking the user what to review), the v1 output format and the v1 PR gate were dropped. The auditor returns JSON (see `agents/auditor.md`).
 
 ## How the auditor uses this
