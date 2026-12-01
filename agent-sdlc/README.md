@@ -60,3 +60,6 @@ The plan stage writes `docs/<KEY>/plan-diagram.md` (a Mermaid flowchart, source 
 it: a mermaid block, supported syntax, at least one edge, and every node grounded in plan.md. The decision stage runs
 `diagram.py --key K svg` and embeds the SVG in the brief's plan section. Missing diagrams fail `verify_artifacts.py`.
 Supported syntax: `flowchart TD|LR`, boxes `[ ]`, rounded `( )`, stadium `([ ])`, decisions `{ }`, edges `-->` with optional `|label|`, `-- label -->`.
+
+## Where everything is
+See `ARCHITECTURE.md` for every file, how the agents, skills, scripts and references link together, and how `pipeline/pipeline.json` works.
