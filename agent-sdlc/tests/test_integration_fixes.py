@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_scope, run_tier, sdlc_common, ticket_graph  # noqa: E402
+from pathlib import Path  # noqa: E402
 
 TASKS = [{"id": "T-001", "files": ["frontend/src/faq.js"]}, {"id": "T-002", "files": ["backend/api/"]}]
 
@@ -127,3 +128,58 @@ class Signals(unittest.TestCase):
         res = bt.build({"ACCEPTANCE_CRITERIA": [{"id": "AC-001", "text": "a"}]}, {}, [])
         md = bt.render_md("K", "t", res)
         self.assertIn("⚠️ NOT RUN", md)
+
+
+class PlanDiagram(unittest.TestCase):
+    MD = ("```mermaid\nflowchart TD\n  A([Visitor opens FAQ page]) --> B[Load FAQ list]\n"
+          "  B --> C{Search term typed?}\n  C -- no --> D[Show all questions]\n  C -->|yes| E[Filter questions by term]\n"
+          "  E --> F{Any match?}\n  F -->|no| G[Show No results]\n  F -->|yes| H[Show matching questions]\n  H --> C\n```\n")
+    PLAN = "The FAQ page loads the list. Typing filters questions. Empty search shows all. No results when nothing matches."
+
+    def test_valid_flow_passes_and_grounded(self):
+        import diagram
+        r = diagram.check(self.MD, self.PLAN)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual((r["nodes"], r["edges"]), (8, 8))
+
+    def test_missing_fence_bad_header_no_edges_and_ungrounded(self):
+        import diagram
+        self.assertFalse(diagram.check("no block", self.PLAN)["ok"])
+        self.assertFalse(diagram.check("```mermaid\npie\n```", self.PLAN)["ok"])
+        self.assertFalse(diagram.check("```mermaid\nflowchart TD\n  A[Only one]\n```", self.PLAN)["ok"])
+        r = diagram.check("```mermaid\nflowchart TD\n  A[Quantum fusion] --> B[Warp core]\n```", self.PLAN)
+        self.assertFalse(r["ok"])
+        self.assertTrue(any("ungrounded" in e for e in r["errors"]))
+
+    def test_svg_has_every_node_and_is_safe(self):
+        import diagram
+        g = diagram.parse(diagram.extract(self.MD))
+        svg = diagram.to_svg(g)
+        self.assertEqual(svg.count("data-node="), 8)
+        self.assertIn('role="img"', svg)
+        self.assertIn("marker-end", svg)
+        g2 = diagram.parse("flowchart LR\n  A[<script>x</script>] --> B[Done]")
+        self.assertNotIn("<script>", diagram.to_svg(g2))  # labels are escaped
+        self.assertIn("stroke-dasharray", diagram.to_svg(g))  # the C loop is drawn dashed
+
+    def test_brief_must_embed_the_diagram(self):
+        import validate_brief as vb
+        base = ('<html><title>x</title><meta name="viewport"><section id="decision"></section>'
+                '<section id="problem"></section><section id="plan"><p>text</p></section>'
+                '<section id="tradeoffs"></section><section id="evidence"></section>'
+                '<section id="risks"></section><section id="next"></section><p data-status="confirmed">AC-001</p></html>')
+        self.assertIn("plan section has no flow diagram (embed the SVG from diagram.py svg)",
+                      vb.validate(base, ["AC-001"])["errors"])
+        with_svg = base.replace("<p>text</p>", '<svg role="img" viewBox="0 0 1 1"><g data-node="A"></g></svg>')
+        self.assertEqual(vb.validate(with_svg, ["AC-001"])["errors"], [])
+
+    def test_verify_artifacts_content_rules(self):
+        import verify_artifacts as va
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / "plan.md").write_text(self.PLAN, encoding="utf-8")
+            self.assertEqual(va.content_errors("plan", p), [])  # no diagram file: existence check reports it instead
+            (p / "plan-diagram.md").write_text("no fence", encoding="utf-8")
+            self.assertTrue(va.content_errors("plan", p))
+            (p / "plan-decision-brief.html").write_text("<html></html>", encoding="utf-8")
+            self.assertTrue(va.content_errors("decision", p))

@@ -22,7 +22,8 @@
         "chat"
       ],
       "produces": [
-        "{docs}/{key}/plan.md"
+        "{docs}/{key}/plan.md",
+        "{docs}/{key}/plan-diagram.md"
       ],
       "human_gate": "clarifying-questions"
     },

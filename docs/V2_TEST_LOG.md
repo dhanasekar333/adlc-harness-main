@@ -60,3 +60,15 @@ Not verified: `--continue-on-fail` behaviour (orchestrator prose, needs a live s
 | Windows | Full suite (42 tests) passes from Git Bash and PowerShell. `npx.CMD` / `npm.CMD` resolved via `shutil.which`. UTF-8 output fine. Long worktree paths not stressed. |
 | Skill trigger collisions | v1 skill descriptions tagged "[v1 legacy ...]"; `parallel-multi-ticket` marked deprecated. Not checked against a live model. |
 | Dry run / resume | `dry_run.py` prints per-ticket stage plan; resume covered by unit test (`running` stage is returned again). A real killed run was not tested. |
+
+## Flow diagram (mandatory) - checks
+| Check | Result |
+| --- | --- |
+| `diagram.py check` on a valid flow | ok, 8 nodes / 8 edges, every node grounded in plan.md |
+| Missing fence, `pie` header, single node, ungrounded node | rejected with a reason (unit tests) |
+| `diagram.py svg` output | one `data-node` per node; labels HTML-escaped; back edge drawn dashed; arrowheads stop at box edges |
+| Render check | SVG rendered in headless Chromium and viewed: boxes, labels, arrows and the dashed loop visible |
+| `verify_artifacts --stage plan` | fails when plan-diagram.md is missing or invalid (content check) |
+| `verify_artifacts --stage decision` | fails when the brief has no SVG in section id=plan; passes once embedded |
+| `validate_brief.py` | fails when the plan section has no SVG |
+Not verified: how the SVG looks inside Confluence or in a dark theme.

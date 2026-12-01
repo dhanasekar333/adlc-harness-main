@@ -42,6 +42,9 @@ def validate(html: str, acs=()) -> dict:
     for r in rows:
         if r not in STATUSES:
             errors.append(f"invalid data-status '{r}'")
+    plan_sec = re.search(r"<section[^>]*id=[\"']plan[\"'].*?</section>", html, re.S)
+    if not plan_sec or not re.search(r'<svg[^>]*role="img"', plan_sec.group(0)) or 'data-node=' not in plan_sec.group(0):
+        errors.append("plan section has no flow diagram (embed the SVG from diagram.py svg)")
     for ac in acs:
         digits = re.search(r"(\d+)", ac).group(1)
         if not re.search(rf"AC[-_]?0*{int(digits)}\b", html, re.I):

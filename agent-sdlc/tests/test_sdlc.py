@@ -128,6 +128,9 @@ class Tasks(unittest.TestCase):
 class Brief(unittest.TestCase):
     def test_template_ok_and_placeholder_bad(self):
         h = (ROOT / "templates" / "decision-brief.html").read_text(encoding="utf-8")
+        # the template alone has no diagram yet: the brief must embed the SVG (a mandatory check)
+        self.assertFalse(validate_brief.validate(h, ["AC-001"])["ok"])
+        h = h.replace("Include the generated flow diagram (inline SVG).", '<svg role="img" viewBox="0 0 1 1"><g data-node="A"></g></svg>')
         self.assertTrue(validate_brief.validate(h, ["AC-001"])["ok"])
         self.assertFalse(validate_brief.validate(h.replace("Risk and mitigation", "TODO"), [])["ok"])
         self.assertFalse(validate_brief.validate(h.replace("</body>", '<img src="https://x/y.png"></body>'), [])["ok"])

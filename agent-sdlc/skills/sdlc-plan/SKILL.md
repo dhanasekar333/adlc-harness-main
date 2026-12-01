@@ -9,8 +9,10 @@ description: Plan stage. Runs the planner agent in two passes (questions, then p
    In unattended parallel mode (Phase B) questions were already resolved in Phase A.
 2. Launch `planner`, pass 2, with the answers. It writes `docs/<KEY>/plan.md` and returns facts.
 3. Store facts: `python "${CLAUDE_PLUGIN_ROOT}/scripts/state.py" fact --key <KEY> --name has_ui --value true` (repeat per fact; tiers_not_applicable as JSON).
-4. Generate the flow diagram from plan.md yourself (no user call): a Mermaid or inline-SVG flowchart of the plan's steps,
-   saved as `docs/<KEY>/plan-diagram.md`. Use the standard project colours only.
+4. **Flow diagram (mandatory).** Write `docs/<KEY>/plan-diagram.md`: one ```mermaid `flowchart TD` block (LR for wide flows)
+   whose nodes are the steps in plan.md, using the words of plan.md in the labels. Mermaid subset: `A[box]`, `B(round)`,
+   `C([stadium])`, `D{decision}`, edges `-->`, `-->|label|`. Then `python "${CLAUDE_PLUGIN_ROOT}/scripts/diagram.py" --key <KEY> check`
+   must print `ok: true`. Fix and repeat; the stage does not finish without it.
 5. `verify_artifacts.py --stage plan`; `state.py stage --key <KEY> --id plan --status done`.
 
 Never edit source files in this stage.

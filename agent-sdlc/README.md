@@ -54,3 +54,9 @@ Reviewers and auditors have no Bash/Write/Edit tools; they read `docs/<KEY>/.raw
 
 ## Legacy
 `/jira-story-executor`, `/story-executor` and the v1 `parallel-*` skills still work but are deprecated. Replacement notes: `docs/V2_THIRD_PARTY_REPLACEMENTS.md`; test history: `docs/V2_TEST_LOG.md`.
+
+## Flow diagram (mandatory)
+The plan stage writes `docs/<KEY>/plan-diagram.md` (a Mermaid flowchart, source of truth). `python scripts/diagram.py --key K check` validates
+it: a mermaid block, supported syntax, at least one edge, and every node grounded in plan.md. The decision stage runs
+`diagram.py --key K svg` and embeds the SVG in the brief's plan section. Missing diagrams fail `verify_artifacts.py`.
+Supported syntax: `flowchart TD|LR`, boxes `[ ]`, rounded `( )`, stadium `([ ])`, decisions `{ }`, edges `-->` with optional `|label|`, `-- label -->`.
