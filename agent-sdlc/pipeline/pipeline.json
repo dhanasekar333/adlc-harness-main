@@ -9,9 +9,11 @@
         "jira",
         "chat"
       ],
+      "requires": [],
       "produces": [
         "{docs}/{key}/state.json"
-      ]
+      ],
+      "write_scope": "docs"
     },
     {
       "id": "plan",
@@ -21,11 +23,15 @@
         "jira",
         "chat"
       ],
+      "requires": [
+        "context"
+      ],
       "produces": [
         "{docs}/{key}/plan.md",
         "{docs}/{key}/plan-diagram.md"
       ],
-      "human_gate": "clarifying-questions"
+      "human_gate": "clarifying-questions",
+      "write_scope": "docs"
     },
     {
       "id": "mockup",
@@ -35,10 +41,14 @@
         "jira",
         "chat"
       ],
+      "requires": [
+        "plan"
+      ],
       "skip_if": "no_ui",
       "produces": [
         "{docs}/{key}/mockup.html"
-      ]
+      ],
+      "write_scope": "docs"
     },
     {
       "id": "decision",
@@ -48,10 +58,14 @@
         "jira",
         "chat"
       ],
+      "requires": [
+        "plan"
+      ],
       "produces": [
         "{docs}/{key}/plan-decision-brief.html"
       ],
-      "human_gate": "plan-approval"
+      "human_gate": "plan-approval",
+      "write_scope": "docs"
     },
     {
       "id": "branch",
@@ -78,7 +92,8 @@
       ],
       "produces": [
         "{docs}/{key}/tasks.md"
-      ]
+      ],
+      "write_scope": "docs"
     },
     {
       "id": "implement",
@@ -103,6 +118,9 @@
         "jira",
         "chat"
       ],
+      "requires": [
+        "implement"
+      ],
       "skip_if": "no_schema",
       "human_gate": "APPLY"
     },
@@ -113,6 +131,9 @@
       "modes": [
         "jira",
         "chat"
+      ],
+      "requires": [
+        "implement"
       ],
       "produces": [
         "{docs}/{key}/checks-summary.json"
@@ -130,6 +151,9 @@
         "jira",
         "chat"
       ],
+      "requires": [
+        "checks"
+      ],
       "produces": [
         "{docs}/{key}/review-summary.json"
       ],
@@ -144,6 +168,9 @@
       "modes": [
         "jira",
         "chat"
+      ],
+      "requires": [
+        "review"
       ],
       "produces": [
         "{docs}/{key}/tests-summary.json"
@@ -162,6 +189,9 @@
         "jira",
         "chat"
       ],
+      "requires": [
+        "tests"
+      ],
       "skip_if": "no_figma",
       "gates": [
         "FIGMA_CHECK_PASSED"
@@ -177,6 +207,9 @@
       "modes": [
         "jira",
         "chat"
+      ],
+      "requires": [
+        "tests"
       ],
       "produces": [
         "{docs}/{key}/traceability-report.md",
@@ -194,6 +227,9 @@
         "jira",
         "chat"
       ],
+      "requires": [
+        "review"
+      ],
       "produces": [
         "{docs}/{key}/audits-summary.json"
       ],
@@ -209,6 +245,14 @@
         "jira",
         "chat"
       ],
+      "requires": [
+        "checks",
+        "review",
+        "tests",
+        "figma",
+        "traceability",
+        "audits"
+      ],
       "human_gate": "pr-gate"
     },
     {
@@ -218,6 +262,9 @@
       "modes": [
         "jira",
         "chat"
+      ],
+      "requires": [
+        "pr_gate"
       ],
       "produces": [
         "{docs}/{key}/pr-body.md"
@@ -230,12 +277,16 @@
       "modes": [
         "jira"
       ],
+      "requires": [
+        "ship"
+      ],
       "gates": [
         "DOCS_PUBLISHED"
       ],
       "produces": [
         "{docs}/{key}/docs-summary.json"
-      ]
+      ],
+      "write_scope": "docs"
     }
   ],
   "pr_required_flags": [

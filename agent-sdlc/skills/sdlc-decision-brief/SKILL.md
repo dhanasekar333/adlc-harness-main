@@ -11,6 +11,6 @@ description: Builds plan-decision-brief.html from the template, validates it, an
 3. Show the brief to the user (open the file) and ask: **APPROVED**, **REJECTED**, or **SUGGESTIONS: ...**.
    - SUGGESTIONS: update plan.md and the brief, re-validate, ask again.
    - REJECTED: stop; record with `state.py set decisions`.
-4. Only after APPROVED: `state.py stage --key <KEY> --id decision --status done`. This is a human gate; never self-approve. Parallel mode runs this in Phase A.
+4. Only after APPROVED: `state.py approve --key <KEY> --gate plan-approval --note "APPROVED"`, then `state.py stage --key <KEY> --id decision --status done`. This is a human gate; never self-approve. Parallel mode runs this in Phase A.
 
 **Finish (always):** `python "${CLAUDE_PLUGIN_ROOT}/scripts/verify_artifacts.py" --key <KEY> --stage decision`; if ok, `python "${CLAUDE_PLUGIN_ROOT}/scripts/state.py" stage --key <KEY> --id decision --status done`, otherwise `--status failed --note "<why>"` and stop.

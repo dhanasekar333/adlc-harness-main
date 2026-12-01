@@ -25,9 +25,15 @@ Repeat until `state.py next --key <KEY>` returns no stage:
 3. Invoke the owner skill (or run the script / do the `branch` step: create/switch to the branch from `slug_branch.py`).
 4. Verify: `verify_artifacts.py --key <KEY> --stage <stage>`. Missing/empty artifact = the stage failed.
 5. Compute gates: `gates.py --key <KEY> --table`. A failed gate stops the loop with the reason (never advance past it).
-6. Skills mark their own stage `done` after `verify_artifacts.py`; confirm with `state.py next` (it returns the first stage not done). A failed or half-run stage (status `running`/`failed`) is returned again, so `--resume <KEY>` simply re-enters the loop at the first stage not done.
+6. Mark the stage done: `state.py stage --key <KEY> --id <stage> --status done`. state.py refuses (exit 1, JSON `errors`) unless every check passes: required stages done, no writes outside `docs/` in a docs-only stage, the stage's human gate recorded, and the stage's gate flags satisfied. Read the refusal, fix it, and retry. Do not work around it.
+7. A stage that is refused, failed or killed stays `running` or `failed`, so `--resume <KEY>` returns it. Nothing downstream of it can start, because `state.py next` returns the required stage first.
 
-Human gates (plan approval, push/PR confirmation) are asked in this main thread only.
+**Human gates** (asked in this main thread only): after you ask and get the answer, record it, then mark the stage done:
+- `clarifying-questions` (plan): `state.py approve --key <KEY> --gate clarifying-questions --note "answers received"`
+- `plan-approval` (decision): `state.py approve --key <KEY> --gate plan-approval --note "APPROVED"` only after the user typed APPROVED.
+- `APPLY` (migrate): only after the user approves the migration.
+- `pr-gate` (pr_gate): only after `gates.py --table` shows PR READY and the user confirms the push and PR.
+`approve` records that a human said yes. It cannot check that they did, so never call it on your own judgement.
 
 ## 3. Finish
 Print one summary: stages, gate table, PR link, waivers, anything skipped and why.

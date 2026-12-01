@@ -53,11 +53,12 @@ The file is a list of stages in order. Each stage is one step of the SDLC.
 | `phase` | A = plan with you, B = build and test (unattended), C = ship. | Informational (printed by `dry_run.py`) |
 | `owner` | What does the work: `skill:<name>`, `script:<name>`, or `orchestrator`. | Informational. The conductor reads it to know what to call. |
 | `modes` | Which modes run this stage: `jira`, `chat`. A stage not listed for the mode is skipped. | **Enforced** by `state.py next` |
-| `requires` | Stages that must be done first. | **Not enforced.** Order comes only from list position. (Gap, see section 11.) |
+| `requires` | Stages that must be done first. Only stages that apply to the run count (mode and `skip_if`). | **Enforced** by `state.py`: `next` returns the missing stage first, and `stage --status done` is refused. |
 | `produces` | Files that must exist and be non-empty when the stage ends. `{docs}` = docs folder, `{key}` = ticket key or slug. | **Enforced** by `verify_artifacts.py`. The plan and decision stages also get content checks. |
 | `skip_if` | `no_ui`, `no_schema` or `no_figma`. The stage is skipped only when the matching fact is recorded `false`. | **Enforced** by `state.py next` |
-| `human_gate` | The point where the conductor must ask you: `clarifying-questions`, `plan-approval`, `APPLY` (migrations), `pr-gate`. | Informational. The conductor must ask. |
-| `gates` | The gate flags this stage feeds. | Informational. `gates.py` computes flags from summary files, not from this list. |
+| `human_gate` | The point where the conductor must ask you: `clarifying-questions`, `plan-approval`, `APPLY` (migrations), `pr-gate`. | **Enforced** at `stage --status done`: the answer must be recorded with `state.py approve --gate <name> --note ...`. The record shows a human said yes; the tool cannot verify it. |
+| `gates` | The gate flags this stage must satisfy before it can be marked done. | **Enforced** at `stage --status done`. `state.py` asks `gates.py` to compute the flags from the summary files; a flag that is not pass, na, or an accepted skip or waiver refuses the stage. |
+| `write_scope` | `docs` on the stages that should only write docs (context, plan, mockup, decision, tasks, docs). | **Enforced** at `stage --status done`. `running` stores a hash of every changed file outside `docs/`. `done` refuses if any of them changed or any new one appeared. |
 | `pr_required_flags` (top level) | Flags every PR needs. | **Enforced** by `gates.py` |
 
 The stages in order:
@@ -164,7 +165,7 @@ Scripts print JSON, so the conductor can read them. Exit codes are 0 for ok and 
 |---|---|---|
 | resolve_mode.py | Turns `/sdlc` arguments into mode (jira or chat), execution (single, sequential, parallel), ticket keys and flags. Reads stdin with `--args-stdin`. | sdlc.md, sdlc-context |
 | slug_branch.py | The one definition of slug and branch name (`feature/ICSCP-8-faq-page`, or `feature/faq-page-search` in chat). | sdlc.md, sdlc-context |
-| state.py | Only writer of `state.json`. Subcommands: init, set, fact, stage, flag, waive, next, show, get. `next` applies `skip_if` and `modes`. `init` rejects a non-object context. | nearly every skill |
+| state.py | Only writer of `state.json`. Subcommands: init, set, fact, stage, flag, waive, next, show, get, approve. `next` applies `skip_if`, `modes` and `requires`. `stage --status done` runs the enforcement checks (requires, write scope, human gate, gate flags) and refuses with reasons. `init` rejects a non-object context. | nearly every skill |
 | dry_run.py | Prints each stage per ticket: owner, human gate, run / skip / conditional and why. Changes nothing. | sdlc.md (`--dry-run`) |
 | verify_artifacts.py | Checks a stage's `produces` files exist and are non-empty. For plan, also runs the diagram check. For decision, requires an SVG in the brief. | every stage skill |
 
@@ -240,8 +241,8 @@ Rules that agents and skills point to. Each file is a rulebook; nothing parses t
 | a11y-checklist.md | a11y-auditor | WCAG 2.2 AA checks for UI |
 | design-checklist.md | design-auditor | Design-system checks, and the diagram palette |
 | hipaa-checklist.md | hipaa-auditor | PHI handling checks |
-| jira-adf.md | not linked from any file | Posting to Jira safely (see section 11) |
-| naming-conventions.md | not linked from any file | Slug and branch naming (see section 11) |
+| jira-adf.md | sdlc-ship, sdlc-docs | Posting to Jira safely (ADF, links, no bare ticket keys) |
+| naming-conventions.md | sdlc-context (and slug_branch.py) | Slug and branch naming |
 
 ## 9. Templates (`templates/`, 5 files)
 
@@ -251,7 +252,7 @@ Rules that agents and skills point to. Each file is a rulebook; nothing parses t
 | tasks.md | task-breaker | `docs/KEY/tasks.md`. The format check_tasks.py reads: `- [ ] T-001 [P] (depends: ...)`, then Files, Covers, Acceptance. |
 | decision-brief.html | sdlc-decision-brief | The approval brief. Sections: decision, problem, plan (holds the SVG), tradeoffs, evidence, risks, next. Every claim row has a `data-status`. |
 | confluence-page.md | docs-drafter | The documentation draft (Jira mode). |
-| ticket-template.md | not linked from any file | A starting shape for writing tickets (see section 11). |
+| ticket-template.md | sdlc-context | The shape a complete ticket should have |
 
 ## 10. Config, command, manifest, tests, docs
 
@@ -299,16 +300,20 @@ For a ticket or slug `KEY`, everything lives in `docs/KEY/`:
 
 Tests in the fixture also left `.raw/` and `evidence/`. They are not part of the plugin.
 
-## 12. Gaps found while writing this
+## 12. Gaps and what was done
 
-These were found by checking the files, not by running a live session.
+Fixed (enforced by code, with tests in `tests/test_enforcement.py`):
 
-1. **`requires` is not enforced.** `state.py next` goes in list order and ignores it. A stage can run before its dependency is done if the list is edited wrongly.
-2. **`gates` and `human_gate` are informational.** Only `pr_required_flags` is enforced. The human gates depend on the conductor asking you.
-3. **Three files are not linked from anything:** `references/jira-adf.md`, `references/naming-conventions.md`, `templates/ticket-template.md`. Either link them from the skills that need them, or delete them.
-4. **Write access is not limited to `docs/`** for planner, task-breaker, mockup-builder and docs-drafter. That is by instruction only. The implementer has unrestricted Edit and Bash.
-5. **Three v1 skills are reused:** `figma-ui-check`, `supabase-migrations`, `confluence`. They still contain v1 paths and assumptions that need a check in a real run.
+1. **`requires`**: `state.py next` returns the missing stage first; `stage --status done` is refused while a required stage is not done.
+2. **Human gates**: `stage --status done` is refused until `state.py approve --gate <name>` records the answer.
+3. **Gates and write scope**: `stage --status done` is refused while the stage's gate flags are unmet, and while a docs-only stage has changed files outside `docs/`. The write check detects writes by hash; it does not prevent them.
+4. **Orphan files**: `references/jira-adf.md`, `references/naming-conventions.md` and `templates/ticket-template.md` are now linked from the skills that use them. A test fails if any reference or template becomes unlinked.
+
+Open:
+
+5. **v1 skills reused unchanged** (`figma-ui-check`, `supabase-migrations`, `confluence`). They still contain v1 paths and assumptions. Needs a real run to find out what breaks. Left as is on purpose; it will be checked in a live session.
 6. **Diagram quality** is checked for structure and grounding, not for whether the logic is right.
+7. **Writes are detected, not prevented, for docs-only agents.** The hook cannot tell which agent is writing, so a stage refuses to close instead.
 
 ## 13. A chat run, file by file
 

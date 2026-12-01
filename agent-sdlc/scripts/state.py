@@ -7,6 +7,7 @@ Schema: references/state-schema.md
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -26,7 +27,7 @@ def state_file(cfg, key) -> Path:
 def new_state(key, mode, branch="", base="main", context=None) -> dict:
     return {"schema": 1, "key": key, "mode": mode, "branch": branch, "base_branch": base,
             "created": now_iso(), "updated": now_iso(), "context": context or {},
-            "facts": {}, "stages": {}, "flags": {}, "waivers": [], "deviations": [], "decisions": []}
+            "facts": {}, "stages": {}, "flags": {}, "waivers": [], "approvals": {}, "deviations": [], "decisions": []}
 
 
 def load(cfg, key) -> dict:
@@ -57,6 +58,65 @@ def _skip_reason(stage, facts) -> str:
     return ""
 
 
+def _stage_def(pipe, sid):
+    return next((s for s in pipe["stages"] if s["id"] == sid), None)
+
+
+def unmet_requires(state, stage, pipe) -> list:
+    """Required stages that apply to this run but are not done or skipped yet."""
+    facts = state.get("facts", {})
+    missing = []
+    for rid in stage.get("requires", []):
+        rs = _stage_def(pipe, rid)
+        if rs is None:
+            missing.append(rid)
+            continue
+        if state["mode"] not in rs.get("modes", ["jira", "chat"]) or _skip_reason(rs, facts):
+            continue  # not part of this run
+        if state["stages"].get(rid, {}).get("status") not in ("done", "skipped"):
+            missing.append(rid)
+    return missing
+
+
+def _outside_docs(cfg) -> dict:
+    """sha256 of every changed file outside the docs folder (detects writes made by docs-only stages)."""
+    from changed_files import changed  # local import: keeps state.py importable on its own
+    out = {}
+    for f in changed(cfg["_root"], cfg["base_branch"], False, cfg["docs_dir"])["files"]:
+        p = Path(cfg["_root"]) / f
+        out[f] = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "deleted"
+    return out
+
+
+def done_errors(data, sdef, cfg, prev) -> list:
+    """Reasons a stage may not be marked done yet. Empty list means allowed."""
+    pipe = pipeline()
+    errors = []
+    missing = unmet_requires(data, sdef, pipe)
+    if missing:
+        errors.append("requires not done yet: " + ", ".join(missing))
+    if sdef.get("write_scope") == "docs" and prev.get("baseline") is not None:
+        now = _outside_docs(cfg)
+        base = prev["baseline"]
+        touched = sorted(f for f, h in now.items() if base.get(f) != h)
+        if touched:
+            errors.append("docs-only stage changed files outside docs/: " + ", ".join(touched))
+    gate = sdef.get("human_gate")
+    if gate and gate not in data.get("approvals", {}):
+        errors.append(f"human gate '{gate}' not recorded: ask the user, then "
+                      f"state.py approve --key {data['key']} --gate {gate} --note \"...\"")
+    if sdef.get("gates"):
+        from gates import compute, satisfied  # local import: gates.py imports this module
+        lenient = data["mode"] not in cfg["gates"]["strict_modes"]
+        flags = compute(data, cfg)
+        for g in sdef["gates"]:
+            f = flags.get(g)
+            if f is None or not satisfied(f, g, data, lenient):
+                why = f["reason"] if f else "not computed"
+                errors.append(f"gate {g} not satisfied ({(f or {}).get('status', 'missing')}): {why}")
+    return errors
+
+
 def next_stage(state, pipe=None) -> dict:
     """First stage not done/skipped for this mode. Auto-skips conditional stages."""
     pipe = pipe or pipeline()
@@ -70,6 +130,13 @@ def next_stage(state, pipe=None) -> dict:
         if reason:
             state["stages"][stage["id"]] = {"status": "skipped", "reason": reason, "at": now_iso()}
             continue
+        missing = unmet_requires(state, stage, pipe)
+        if missing:  # a required stage comes first
+            req = _stage_def(pipe, missing[0]) or {"id": missing[0], "owner": "unknown", "phase": "?"}
+            return {"stage": req["id"], "owner": req["owner"], "phase": req["phase"],
+                    "human_gate": req.get("human_gate"),
+                    "status": state["stages"].get(req["id"], {}).get("status", "pending"),
+                    "reason": f"{stage['id']} needs {req['id']} first"}
         return {"stage": stage["id"], "owner": stage["owner"], "phase": stage["phase"],
                 "human_gate": stage.get("human_gate"), "status": cur}
     return {"stage": None, "owner": None, "phase": None, "human_gate": None, "status": "complete"}
@@ -102,7 +169,7 @@ def _get_path(obj, path):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("init", "get", "set", "stage", "flag", "fact", "waive", "next", "show"):
+    for name in ("init", "get", "set", "stage", "flag", "fact", "waive", "next", "show", "approve"):
         sp = sub.add_parser(name)
         sp.add_argument("--key", required=True)
         if name == "init":
@@ -123,6 +190,9 @@ def main(argv=None) -> int:
             sp.add_argument("--name", required=True)
             sp.add_argument("--status", choices=sorted(FLAG_STATUSES), required=True)
             sp.add_argument("--reason", default="")
+        if name == "approve":
+            sp.add_argument("--gate", required=True)
+            sp.add_argument("--note", required=True)
         if name == "waive":
             sp.add_argument("--flag", required=True)
             sp.add_argument("--reason", required=True)
@@ -157,12 +227,34 @@ def main(argv=None) -> int:
         save(cfg, ns.key, data)
         emit({"ok": True})
     elif ns.cmd == "stage":
+        sdef = _stage_def(pipeline(), ns.id)
+        if sdef is None:
+            emit({"ok": False, "errors": [f"unknown stage id '{ns.id}' (see pipeline/pipeline.json)"]})
+            return 1
+        prev = data["stages"].get(ns.id, {})
         rec = {"status": ns.status, "at": now_iso()}
         if ns.note:
             rec["note"] = ns.note
+        if ns.status == "running" and sdef.get("write_scope") == "docs":
+            rec["baseline"] = _outside_docs(cfg)  # what was already changed before this stage started
+        elif ns.status == "done":
+            errors = done_errors(data, sdef, cfg, prev)
+            if errors:
+                emit({"ok": False, "stage": ns.id, "errors": errors})
+                return 1
+        elif "baseline" in prev:
+            rec["baseline"] = prev["baseline"]
         data["stages"][ns.id] = rec
         save(cfg, ns.key, data)
         emit({"ok": True})
+    elif ns.cmd == "approve":
+        gates = {s["human_gate"] for s in pipeline()["stages"] if s.get("human_gate")}
+        if ns.gate not in gates:
+            emit({"ok": False, "errors": [f"unknown human gate '{ns.gate}'; known: {sorted(gates)}"]})
+            return 1
+        data.setdefault("approvals", {})[ns.gate] = {"note": ns.note, "at": now_iso()}
+        save(cfg, ns.key, data)
+        emit({"ok": True, "gate": ns.gate})
     elif ns.cmd == "flag":
         data["flags"][ns.name] = {"status": ns.status, "reason": ns.reason, "at": now_iso()}
         save(cfg, ns.key, data)
