@@ -18,6 +18,8 @@ Copy `sdlc.config.json` from the plugin to your project root and edit what diffe
 ```
 Tiers (`unit`, `api`, `e2e`) and static checks are defined there too: each has a command, a working directory and the tooling it needs.
 Absent tooling is reported as `skipped`, never as passed. Playwright should read `BASE_URL` / `API_BASE_URL` from the environment.
+The API tier needs a backend already running the current code (use your dev server's reload mode); a stale server answers 404 for new routes.
+Add `docs/*/.raw/` to your `.gitignore` as well: raw tool output is never part of a change set, but this keeps it out of `git status`.
 
 ## Run
 | You type | What happens |

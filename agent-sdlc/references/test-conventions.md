@@ -13,3 +13,8 @@
   `build_traceability.py` reports such an AC as 🟡 NO EVIDENCE and TRACEABILITY_PASSED fails. ACs covered only by unit or API tests need no screenshot.
 - Enable screenshots in `playwright.config.ts`: `use: { screenshot: 'on' }`. Name the test with its ids so `evidence_copy.py` can link the image.
 - Headless is the default. Never pass `--headed` in pipeline runs.
+
+## Assertions that can fail
+- A test must fail when the behaviour is broken. Assert the status AND the content (fields, values, counts), not only equality between two calls:
+  "returns the same body twice" also passes when both calls return the same error. Pair it with an assertion on the expected content.
+- An API test for a new endpoint asserts the success status first (for example 200), then the shape of the body.

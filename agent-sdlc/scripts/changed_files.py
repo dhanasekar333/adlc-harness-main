@@ -36,6 +36,8 @@ def changed(root, base="main", include_docs=False, docs_dir="docs") -> dict:
     def keep(p):
         if p.startswith(IGNORED_PREFIXES):
             return False
+        if "/.raw/" in "/" + p:  # docs/<KEY>/.raw/: raw tool output and change.diff, never committed
+            return False
         return include_docs or not p.startswith(docs_dir.rstrip("/") + "/")
 
     return {"files": [f for f in allf if keep(f)], "committed": committed, "staged": staged,

@@ -84,3 +84,51 @@ Not verified: how the SVG looks inside Confluence or in a dark theme.
 - Kept: commit, pr-review, handoff, gcp-deploy, vercel-deploy, pytest-unit-tests, nextjs-template, python-template (scaffolding), figma-ui-check,
   supabase-migrations, confluence.
 - Not verified: the carried-over skills in a live run; the shapes of the summary files `confluence` reads.
+
+## Live run (headless, chat mode, no Jira)
+Setup: Claude Code 2.1.333 on Windows 11, `claude -p ... --plugin-dir agent-sdlc --resume <session>` for each turn; no MCP servers
+(`--strict-mcp-config`), no user-level settings, `gh`, `git push`, `git remote`, `rm`, `curl` and `wget` disallowed, spend capped per turn.
+Project: a small Vite + FastAPI app with one test per tier. Request: `/sdlc add a FAQ page with a search box to the frontend. The backend
+should serve the FAQ list at GET /faq.` The human gates were played by the tester in later turns (disclosed): confirm the criteria, then type APPROVED.
+
+### Result
+All stages through `pr_gate` ran and the gate table was recomputed from disk with `gates.py`: PR READY (checks skipped for absent lint, typecheck
+and format tools, which chat mode allows). Unit 12/12, API 5/5, e2e 4/4, traceability ALL_VERIFIED (AC-001..AC-004), audits CLEAR (3 audits).
+Not run on purpose: the ship stage. 22 agent launches: planner 2, mockup-builder 1, implementer 7, reviewer 6, test-writer 3, auditor 3.
+Cost: run 1 (aborted) $0.27, run 2 (full) $4.21, hook test $0.06 (turns of run 2: 0.04, 0.36, 1.67, 2.15).
+
+### Verified live
+| Claim | Evidence |
+| --- | --- |
+| `/sdlc` and the skills load; `${CLAUDE_PLUGIN_ROOT}` expands in command and skill markdown | the model ran scripts by their real plugin paths |
+| Free text goes through `resolve_mode.py --args-stdin` safely | turn 1 |
+| A skill launches an agent by following its launch contract (agent name and inputs) | `agent-sdlc:planner` and 21 other launches |
+| Agents are launched in one message where the skill says so | 2 reviewers, 3 test-writers, 3 auditors, 2 fix implementers |
+| Human gates wait for the human; the model never approved for itself | `plan-approval` recorded only after the APPROVED turn |
+| The review fix loop works | 3 review rounds, 3 fix launches, fresh re-reviews, final APPROVED, `fresh_review_after_fixes: true` |
+| Reviewers find real defects | an early-typing bug, mockup mismatches and a missing response model were caught and fixed |
+| A failing tier stops the run and the model does not loosen tests or kill unknown processes | stale backend: API 2/5, model stopped and asked |
+| Evidence screenshots are linked per AC and traceability is derived from them | 4 screenshots, AC-002..AC-004 |
+| Hooks fire in a real session on Windows (`sh run.sh`, `"shell": "bash"`) | Write to state.json, Write of .env, `echo >` into a summary file, `git add .`: all four blocked, state files byte-identical afterwards |
+| Docs-only stages did not touch source | `git status` showed only docs/ untracked after plan, mockup and decision |
+
+### Defects found by the live run (fixed, with regression tests in `tests/test_live_findings.py` and `tests/test_live_run2.py`)
+1. The context stage finished with an empty acceptance-criteria list (the model ran `state.py init` before the user confirmed and never set the context).
+   Now `state.py stage --status done` and `verify_artifacts.py` both refuse without a title and numbered criteria, and the skill writes
+   `docs/<KEY>/context.json` after confirmation and passes it to `init`.
+2. The clarifying-questions gate cost a human turn even when the planner had no questions. It now records itself with "no questions asked".
+3. The conductor marks a stage running before invoking it, but the context stage creates the state file. The bootstrap order is now documented.
+4. `docs/<KEY>/.raw/` (raw tool output, change.diff) would be committed by the ship stage in a project without a matching .gitignore. It is now excluded from every change set.
+
+### Observations (documented or open)
+- The API tier needs a backend running the current code. A stale server answers 404 for new routes and looks like a code bug. Documented in `sdlc-test`
+  and the README. The pipeline cannot start the backend itself; a `server_cmd` option (like Playwright's `webServer`) is a possible later change.
+- One generated API test ("stable across calls") passed on two identical 404 bodies. A rule against assertions that cannot fail was added to
+  `references/test-conventions.md`; the reviewer did not catch it.
+- Cost is real: about $4 for a small feature, most of it in the review rounds and the audits.
+- The model made one shell-quoting mistake with a heredoc and recovered.
+
+### Not verified (still)
+Jira mode (ticket fetch, ADF comment, Confluence docs stage), the ship stage (commit, push, PR), parallel `/sdlc --all --parallel` with worktrees,
+`--resume` after a killed run, `--dry-run` through `/sdlc`, whether agents truly ran concurrently (they were launched together), and how the mockup
+looks in a browser.
