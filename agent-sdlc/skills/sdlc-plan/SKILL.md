@@ -5,6 +5,15 @@ description: Plan stage. Runs the planner agent in two passes (questions, then p
 
 # sdlc-plan
 
+## Launch contract
+Every launch uses the Agent tool with the `subagent_type` shown. The prompt must include the inputs listed, as plain `NAME: value` lines. Agents cannot read this skill, so pass paths, not summaries.
+- Pass 1: `subagent_type: planner`. Inputs: `PASS: 1`, `KEY: <KEY>`, `STATE: docs/<KEY>/state.json`, `DOCS: docs/<KEY>`.
+  Expected return: JSON `{"questions": [...]}` with at most 5 questions.
+- Pass 2: only after the user has answered and `state.py approve --gate clarifying-questions` is recorded.
+  `subagent_type: planner`. Inputs: `PASS: 2`, `KEY`, `STATE`, `DOCS`, `ANSWERS: <the user's answers, verbatim>`.
+  Expected: writes `docs/<KEY>/plan.md`; returns JSON `{"facts": {...}, "plan": "docs/<KEY>/plan.md"}`.
+
+
 1. Launch the `planner` agent, pass 1. If it returns questions, ask the user (this runs in the main thread, so you can).
    In unattended parallel mode (Phase B) questions were already resolved in Phase A.
 2. After the user answers, record it: `state.py approve --key <KEY> --gate clarifying-questions --note "answers received"`.

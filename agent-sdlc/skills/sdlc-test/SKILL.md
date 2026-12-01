@@ -5,6 +5,15 @@ description: Test stage. test-writer per applicable tier (from acceptance criter
 
 # sdlc-test
 
+## Launch contract
+Every launch uses the Agent tool with the `subagent_type` shown. The prompt must include the inputs listed, as plain `NAME: value` lines. Agents cannot read this skill, so pass paths, not summaries.
+- One launch per applicable tier, in one message. `subagent_type: test-writer`.
+  Inputs: `KEY`, `TIER: unit|api|e2e`, `STATE: docs/<KEY>/state.json`, `PLAN: docs/<KEY>/plan.md`.
+  Expected: writes only test files; returns `{"tier", "files", "tests", "failing_findings"}`.
+- Fix launch, for failing tests: `subagent_type: implementer`. Inputs: `KEY`, `TASK: FIX-<tier>`,
+  `FAILURE: <failing test names and messages from tests-summary.json>`, `FILES: <files named in the failure>`.
+
+
 1. Applicable tiers: all configured in `sdlc.config.json` minus `facts.tiers_not_applicable`; skip e2e if no frontend.
 2. Launch one `test-writer` per tier in one message (write tests only). Run `capabilities.py` first so absent tooling is known.
 3. Execute: `python "${CLAUDE_PLUGIN_ROOT}/scripts/run_tier.py" --key <KEY> --tier unit` (then api, then e2e). Servers for api/e2e must be up
